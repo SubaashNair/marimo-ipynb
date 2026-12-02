@@ -5,3 +5,7 @@ __pycache__/
 dist/
 build/
 __marimo__/
+
+examples/benchmark_assets/
+examples/rendering_benchmark.ipynb
+examples/rendering_large.ipynb
