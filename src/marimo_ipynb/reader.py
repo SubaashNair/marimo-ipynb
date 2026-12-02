@@ -151,35 +151,10 @@ def _native_parts(source, root, attachments):
             if language not in {'python', 'py', 'sql', 'bash', 'sh', 'r', 'julia', 'javascript', 'json', 'text', 'yaml'}:
                 language = 'text'
             native = _code_fence(token.content.rstrip('\n'), language)
-        elif block.startswith('$') and block.endswith('$') and len(block) > 4 and _safe_math(block[2:-2]):
+        elif block.startswith('$$') and block.endswith('$$') and len(block) > 4 and _safe_math(block[2:-2]):
             native = block
         elif re.fullmatch(r"[^$\n<>!\x60\[\]*_&\\]*\$[^$\n]+\$[^$\n<>!\x60\[\]*_&\\]*", block):
-            expression = block.split('(path, *, show_code=True, show_outputs=True):
-    """Display a local notebook with native marimo layout and typography."""
-    import marimo as mo
-
-    path = Path(path).resolve(strict=True)
-    if path.suffix.lower() != '.ipynb':
-        raise ValueError('Expected an .ipynb file')
-    notebook = nbformat.read(path, as_version=4)
-    parts = []
-    language = notebook.metadata.get('language_info', {}).get('name', 'python')
-    # Do not interpolate arbitrary notebook metadata into a Markdown fence.
-    if language not in {'python', 'r', 'julia', 'sql', 'bash', 'javascript'}:
-        language = 'text'
-    for cell in notebook.cells:
-        if cell.cell_type == 'markdown':
-            parts.extend(mo.md(part) for part in _native_parts(cell.source, path.parent, cell.get('attachments', {})))
-        elif cell.cell_type == 'code':
-            if show_code:
-                parts.append(mo.md(_code_fence(cell.source, language)))
-            if show_outputs:
-                for output in cell.get('outputs', []):
-                    parts.append(mo.md(_output(output)))
-        elif cell.cell_type == 'raw':
-            parts.append(mo.md(_code_fence(cell.source, 'text')))
-    return mo.vstack(parts, gap=1)
-)[1]
+            expression = block.split('$')[1]
             if not _safe_math(expression):
                 continue
             native = block
@@ -225,7 +200,7 @@ def read_ipynb(path, *, show_code=True, show_outputs=True):
         language = 'text'
     for cell in notebook.cells:
         if cell.cell_type == 'markdown':
-            parts.append(mo.md(_native_markdown(cell.source, path.parent, cell.get('attachments', {}))))
+            parts.extend(mo.md(part) for part in _native_parts(cell.source, path.parent, cell.get('attachments', {})))
         elif cell.cell_type == 'code':
             if show_code:
                 parts.append(mo.md(_code_fence(cell.source, language)))
