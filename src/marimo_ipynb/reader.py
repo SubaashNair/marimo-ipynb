@@ -65,7 +65,7 @@ def _markdown(source, root, attachments):
         data = _resolve(token.attrGet('src') or '', root, attachments)
         return f'<img src="{data}" alt="{alt}">' if data else f'<em>[Image unavailable: {alt}]</em>'
     md.renderer.rules['image'] = image
-    return bleach.clean(md.render(source), tags=_TAGS, attributes={'a': ['href', 'title'], 'img': ['src', 'alt'], 'code': ['class']}, protocols=['http', 'https', 'mailto', 'data'], strip=True)
+    return bleach.clean(md.render(source), tags=_TAGS, attributes={'a': ['href', 'title'], 'img': ['src', 'alt'], 'code': ['class'], 'ol': ['start']}, protocols=['http', 'https', 'mailto', 'data'], strip=True)
 
 
 def _pre(text):
@@ -109,7 +109,46 @@ def render_html(path, *, show_code=True, show_outputs=True):
     return '<div class="marimo-ipynb">' + '\n'.join(parts) + '</div>'
 
 
+def _code_fence(source, language=""):
+    """Choose a fence longer than any backtick run in the source."""
+    import re
+
+    longest = max((len(run) for run in re.findall(r"\x60+", source)), default=0)
+    fence = "\x60" * max(3, longest + 1)
+    return f"{fence}{language}\n{source}\n{fence}"
+
+
+def _native_markdown(source, root, attachments):
+    """Use sanitized HTML inside the native Markdown styling context.
+
+    Raw notebook HTML is escaped by markdown-it before sanitization.
+    Only the image resolver can introduce actual image elements.
+    """
+    return _markdown(source, root, attachments)
+
+
 def read_ipynb(path, *, show_code=True, show_outputs=True):
-    """Display a local Jupyter notebook as a read-only marimo HTML output."""
+    """Display a local notebook with native marimo layout and typography."""
     import marimo as mo
-    return mo.Html(render_html(path, show_code=show_code, show_outputs=show_outputs))
+
+    path = Path(path).resolve(strict=True)
+    if path.suffix.lower() != '.ipynb':
+        raise ValueError('Expected an .ipynb file')
+    notebook = nbformat.read(path, as_version=4)
+    parts = []
+    language = notebook.metadata.get('language_info', {}).get('name', 'python')
+    # Do not interpolate arbitrary notebook metadata into a Markdown fence.
+    if language not in {'python', 'r', 'julia', 'sql', 'bash', 'javascript'}:
+        language = 'text'
+    for cell in notebook.cells:
+        if cell.cell_type == 'markdown':
+            parts.append(mo.md(_native_markdown(cell.source, path.parent, cell.get('attachments', {}))))
+        elif cell.cell_type == 'code':
+            if show_code:
+                parts.append(mo.md(_code_fence(cell.source, language)))
+            if show_outputs:
+                for output in cell.get('outputs', []):
+                    parts.append(mo.md(_output(output)))
+        elif cell.cell_type == 'raw':
+            parts.append(mo.md(_code_fence(cell.source, 'text')))
+    return mo.vstack(parts, gap=1)

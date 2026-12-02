@@ -44,3 +44,42 @@ def test_missing_file(tmp_path):
 def test_marimo_smoke(tmp_path):
     path = sample(tmp_path, [n.v4.new_markdown_cell('# Hello')])
     assert 'Hello' in read_ipynb(path).text
+
+
+def test_markdown_structure(tmp_path):
+    path = sample(tmp_path, [n.v4.new_markdown_cell(
+        '# Title\n\n## Section\n\n3. Parent\n   - Nested\n\n**Bold** and *italic*\n\n| A | B |\n| --- | --- |\n| 1 | 2 |'
+    )])
+    result = render_html(path)
+    for tag in ('<h1>', '<h2>', '<ol start="3">', '<ul>', '<strong>', '<em>', '<table>'):
+        assert tag in result
+
+
+def test_native_dispatch(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    path = sample(tmp_path, [
+        n.v4.new_markdown_cell('# Heading\n\n![Local](image.png)'),
+        n.v4.new_code_cell('print("hello")', outputs=[n.v4.new_output('stream', name='stdout', text='hello')]),
+    ])
+    (tmp_path / 'image.png').write_bytes(base64.b64decode(PNG))
+    monkeypatch.setitem(sys.modules, 'marimo', SimpleNamespace(
+        md=lambda source: ('markdown', source),
+        vstack=lambda parts, gap: parts,
+    ))
+    parts = read_ipynb(path)
+    assert len(parts) == 3
+    assert '<h1>Heading</h1>' in parts[0][1]
+    assert 'data:image/png;base64,' in parts[0][1]
+    assert parts[1][1].startswith('\x60\x60\x60python\n')
+    assert '<pre><code>hello</code></pre>' in parts[2][1]
+    assert len(read_ipynb(path, show_code=False, show_outputs=False)) == 1
+
+
+def test_code_fence_cannot_break_out():
+    from marimo_ipynb.reader import _code_fence
+    source = 'x = 1\n' + '\x60' * 5 + '\n<script>bad()</script>'
+    fenced = _code_fence(source, 'python')
+    assert fenced.startswith('\x60' * 6 + 'python\n')
+    assert fenced.endswith('\x60' * 6)
+    assert source in fenced
