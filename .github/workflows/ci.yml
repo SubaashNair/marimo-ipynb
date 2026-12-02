@@ -1,0 +1,41 @@
+name: Quality checks
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[test,qa]"
+      - run: python -m compileall -q src tests examples
+      - run: python -m ruff check src tests examples
+      - run: python -m pytest -v --ignore=tests/browser
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[test,qa]"
+      - run: python -m playwright install --with-deps chromium
+      - run: python examples/generate_benchmark.py
+      - run: python -m pytest tests/browser -v --browser chromium --tracing retain-on-failure --screenshot only-on-failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
