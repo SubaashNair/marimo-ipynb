@@ -73,6 +73,7 @@ def test_native_dispatch(tmp_path, monkeypatch):
     assert 'data:image/png;base64,' in parts[0][1]
     assert parts[1][1].startswith('\x60\x60\x60python\n')
     assert '<pre><code>hello</code></pre>' in parts[2][1]
+    assert 'Saved stdout' in parts[2][1]
     assert len(read_ipynb(path, show_code=False, show_outputs=False)) == 1
 
 
@@ -83,3 +84,35 @@ def test_code_fence_cannot_break_out():
     assert fenced.startswith('\x60' * 6 + 'python\n')
     assert fenced.endswith('\x60' * 6)
     assert source in fenced
+
+
+def test_native_math_and_fences(tmp_path):
+    from marimo_ipynb.reader import _native_parts
+    source = "Inline $E=mc^2$.\n\n$$\\frac{1}{n}\\sum_{i=1}^{n}x_i$$\n\n" + "\x60"*3 + "sql\nSELECT 1;\n" + "\x60"*3
+    parts = _native_parts(source, tmp_path, {})
+    assert "Inline $E=mc^2$." in parts
+    assert any(p.startswith("$$\\frac") for p in parts)
+    assert any(p.startswith("\x60"*3 + "sql\n") for p in parts)
+
+def test_math_and_markup_safety(tmp_path):
+    from marimo_ipynb.reader import _native_parts, _safe_math
+    assert not _safe_math(r"\href{https://example.com}{x}")
+    assert not _safe_math(r"\htmlClass{foo}{x}")
+    assert not _safe_math(r"\def\x{a}")
+    source = '<script>alert(1)</script>\n\n![Remote](https://example.invalid/x.png)\n\n$$\\href{https://example.com}{x}$$'
+    parts = _native_parts(source, tmp_path, {})
+    joined = "\n".join(parts)
+    assert '<script>' not in joined
+    assert '<img' not in joined
+    assert 'Image unavailable' in joined
+    assert not any(p.startswith("$$") for p in parts)
+
+def test_strike_and_table_alignment(tmp_path):
+    path = sample(tmp_path, [n.v4.new_markdown_cell("~~old~~\n\n| A | B |\n| --- | ---: |\n| x | 1 |")])
+    result = render_html(path)
+    assert '<s>old</s>' in result
+    assert 'text-align:right' in result.replace(' ', '')
+
+def test_saved_error_label(tmp_path):
+    path = sample(tmp_path, [n.v4.new_code_cell("raise ValueError()", outputs=[n.v4.new_output("error", ename="ValueError", evalue="example", traceback=["ValueError: example"])])])
+    assert "Saved exception" in render_html(path)

@@ -33,3 +33,7 @@ Generated notebooks/assets are ignored by Git; the generator is the source of tr
 | Large fixture | Record render latency and memory; no threshold yet | Exploratory |
 
 For each theme, capture screenshots and record Python/marimo versions, viewport, pass/fail and actual behavior. Compare with the Newegg notebook. Automated tests do not replace browser checks. Never execute the benchmark notebook to generate its outputs; the generator supplies synthetic saved outputs.
+
+## dev2 targeted fixes
+
+Retest inline math in simple standalone paragraphs, standalone display math, top-level SQL/Bash fences, strikethrough, right-aligned table columns, saved stdout/stderr and exceptions. Mixed inline math inside complex Markdown, nested code fences, arbitrary TeX, rich outputs and browser-level security remain unverified. The math allowlist deliberately limits commands. Do not treat this as a sandbox. No performance or browser claims are made.
