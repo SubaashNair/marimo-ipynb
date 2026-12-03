@@ -97,3 +97,19 @@ jobs:
         with:
           name: dependency-audit
           path: audit.json
+
+  performance-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[test,qa]"
+      - run: python scripts/benchmark_rendering.py --output baseline.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: rendering-baseline
+          path: baseline.json
