@@ -1,4 +1,7 @@
 """Strict, bounded subset of saved Plotly JSON; never forward arbitrary properties."""
+import base64
+import binascii
+import struct
 import json
 import math
 import re
@@ -38,7 +41,52 @@ def scalar(value):
     return number(value)
 
 
+DTYPES = {"i1": "b", "u1": "B", "i2": "h", "u2": "H", "i4": "i", "u4": "I", "f4": "f", "f8": "d"}
+
+
+def decode_array(value, budget, depth):
+    if set(value) - {"dtype", "bdata", "shape"}:
+        raise InvalidFigure("unsupported typed array property")
+    dtype, encoded = value.get("dtype"), value.get("bdata")
+    if not isinstance(dtype, str) or dtype not in DTYPES or not isinstance(encoded, str):
+        raise InvalidFigure("invalid typed array")
+    fmt = "<" + DTYPES[dtype]
+    width = struct.calcsize(fmt)
+    remaining = MAX_POINTS - budget[0]
+    max_bytes = min(MAX_BYTES, remaining * width)
+    if len(encoded) > 4 * ((max_bytes + 2) // 3):
+        raise InvalidFigure("encoded array exceeds budget")
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise InvalidFigure("invalid base64") from exc
+    if len(raw) > max_bytes or len(raw) % width:
+        raise InvalidFigure("invalid decoded size")
+    count = len(raw) // width
+    shape = value.get("shape")
+    if shape is None:
+        if depth != 1:
+            raise InvalidFigure("matrix shape required")
+        dims = (count,)
+    else:
+        if not isinstance(shape, str) or not re.fullmatch(r"[0-9]{1,6}(?:,\s*[0-9]{1,6})?", shape):
+            raise InvalidFigure("invalid array shape")
+        dims = tuple(int(part) for part in shape.split(","))
+        if len(dims) != depth or any(d > MAX_POINTS for d in dims) or math.prod(dims) != count:
+            raise InvalidFigure("shape mismatch")
+    if depth == 2 and any(d == 0 for d in dims):
+        raise InvalidFigure("empty matrix")
+    budget[0] += count
+    values = [number(item[0]) for item in struct.iter_unpack(fmt, raw)]
+    if depth == 2:
+        return [values[i:i+dims[1]] for i in range(0, count, dims[1])]
+    return values
+
+
 def array(value, budget, depth=1):
+    if isinstance(value, dict):
+        return decode_array(value, budget, depth)
+
     if not isinstance(value, list) or len(value) > MAX_POINTS:
         raise InvalidFigure("expected bounded array")
     result = []
@@ -81,8 +129,22 @@ def title(value):
     return {"text": text(value)} if isinstance(value, str) else mapping(value, {"text": text})
 
 
+def hover_template(value):
+    # Only the exact formatting tags emitted by ordinary Plotly Express.
+    if not isinstance(value, str) or len(value) > MAX_TEXT:
+        raise InvalidFigure("invalid hover template")
+    text(value.replace("<br>", "").replace("<extra></extra>", ""))
+    return value
+
+
+def bounded_pair(value):
+    if not isinstance(value, list) or len(value) != 2:
+        raise InvalidFigure("expected pair")
+    return [number(item) for item in value]
+
+
 def axis(value):
-    return mapping(value, {"title": title, "type": lambda v: choice(v, {"linear", "log", "date", "category", "-"}), "showgrid": boolean, "zeroline": boolean, "autorange": boolean})
+    return mapping(value, {"title": title, "type": lambda v: choice(v, {"linear", "log", "date", "category", "-"}), "showgrid": boolean, "zeroline": boolean, "autorange": boolean, "anchor": lambda v: choice(v, {"x", "y"}), "domain": bounded_pair, "range": bounded_pair, "matches": lambda v: choice(v, {"x", "y"})})
 
 
 def trace(value, budget):
@@ -92,11 +154,14 @@ def trace(value, budget):
     rules = {
         "type": lambda v: choice(v, TYPES), "name": text, "showlegend": boolean,
         "x": lambda v: array(v, budget), "y": lambda v: array(v, budget),
-        "opacity": number, "marker": lambda v: mapping(v, {"color": color, "size": number, "opacity": number}),
+        "opacity": number, "marker": lambda v: mapping(v, {"color": color, "size": number, "opacity": number, "symbol": lambda v: choice(v, {"circle", "square", "diamond", "cross", "x"} )}),
         "orientation": lambda v: choice(v, {"h", "v"}),
+        "hovertemplate": hover_template, "legendgroup": text,
+        "xaxis": lambda v: choice(v, {"x"}), "yaxis": lambda v: choice(v, {"y"}),
+        "alignmentgroup": text, "offsetgroup": text,
     }
     if kind == "scatter":
-        rules.update(mode=lambda v: choice(v, {"lines", "markers", "lines+markers"}), line=lambda v: mapping(v, {"color": color, "width": number}))
+        rules.update(mode=lambda v: choice(v, {"lines", "markers", "lines+markers"}), line=lambda v: mapping(v, {"color": color, "width": number, "dash": lambda v: choice(v, {"solid", "dot", "dash", "longdash", "dashdot", "longdashdot"})}))
     if kind == "heatmap":
         rules["z"] = lambda v: array(v, budget, depth=2)
     if kind == "histogram":
@@ -125,7 +190,9 @@ def validate(payload):
     layout = mapping(layout, {"title": title, "xaxis": axis, "yaxis": axis,
         "showlegend": boolean, "barmode": lambda v: choice(v, {"group", "stack", "relative", "overlay"}),
         "hovermode": lambda v: choice(v, {"closest", "x", "y", "x unified", "y unified"}),
-        "autosize": boolean})
+        "autosize": boolean, "dragmode": lambda v: choice(v, {"zoom", "pan", "select", "lasso"}),
+        "legend": lambda v: mapping(v, {"title": title, "tracegroupgap": number}),
+        "margin": lambda v: mapping(v, {"l": number, "r": number, "t": number, "b": number, "pad": number})})
     encoded = json.dumps({"data": traces, "layout": layout}, ensure_ascii=True, allow_nan=False)
     if len(encoded) > MAX_BYTES:
         raise InvalidFigure("figure exceeds byte budget")

@@ -79,3 +79,69 @@ def test_raster_fallback():
 def test_options():
     with pytest.raises(ValueError):
         RenderOptions(interactive_plotly=1)
+
+
+def typed(fmt, values, dtype, shape=None):
+    import base64
+    import struct
+    value = {"dtype": dtype, "bdata": base64.b64encode(struct.pack("<" + fmt * len(values), *values)).decode()}
+    if shape is not None:
+        value["shape"] = shape
+    return value
+
+
+@pytest.mark.parametrize("fmt,dtype,values", [
+    ("b","i1",[-1,2]), ("B","u1",[0,255]), ("h","i2",[-1000,2]),
+    ("H","u2",[0,65535]), ("i","i4",[-100000,2]), ("I","u4",[0,4294967295]),
+    ("f","f4",[1.5,2.5]), ("d","f8",[1.5,2.5])])
+def test_typed_arrays(fmt,dtype,values):
+    value = payload()
+    value["data"][0]["x"] = typed(fmt, values, dtype)
+    result = p.build_plotly(value)
+    assert result is not None
+    assert json.loads(result.figure_json)["data"][0]["x"] == values
+
+
+def test_typed_matrix():
+    value = {"data":[{"type":"heatmap","z":typed("h",[1,2,3,4],"i2","2, 2")}]}
+    assert json.loads(p.build_plotly(value).figure_json)["data"][0]["z"] == [[1,2],[3,4]]
+
+
+@pytest.mark.parametrize("value", [
+    {"dtype":"i8","bdata":"AAAA"}, {"dtype":"i1","bdata":"!!!"},
+    {"dtype":"i1","bdata":"AQ==","shape":"2"},
+    {"dtype":"i1","bdata":"AQ==","shape":"1, 1"},
+    {"dtype":"i1","bdata":"AQ==","extra":"bad"},
+    {"dtype":[],"bdata":"AQ=="}, {"dtype":"i1","bdata":1},
+    {"dtype":"i1","bdata":"AQ==","shape":"9999999"},
+    {"dtype":"i2","bdata":"AQ=="}, typed("d",[float("inf")],"f8"),
+])
+def test_bad_typed_array(value):
+    chart = payload()
+    chart["data"][0]["x"] = value
+    assert p.build_plotly(chart) is None
+
+
+def test_typed_budget(monkeypatch):
+    monkeypatch.setattr(p,"MAX_POINTS",1)
+    assert p.build_plotly({"data":[{"x":typed("i",[1,2],"i4")}]}) is None
+
+
+@pytest.mark.parametrize("kind", ["scatter","line","bar","histogram","box"])
+def test_actual_plotly_express(kind):
+    import pandas as pd
+    import plotly.express as px
+    df = pd.DataFrame({"x":[1,2,3,4], "y":[2.5,3.5,4.5,5.5], "group":["A","A","B","B"]})
+    fig = getattr(px,kind)(df,x="x",y="y",color="group",title="Actual Express")
+    saved = json.loads(fig.to_json())
+    result = p.build_plotly(saved)
+    assert result is not None, saved
+    assert len(json.loads(result.figure_json)["data"]) == len(fig.data)
+
+
+def test_hover_markup_rejected():
+    chart = payload()
+    chart["data"][0]["hovertemplate"] = "x=%{x}<br>y=%{y}<extra></extra>"
+    assert p.build_plotly(chart) is not None
+    chart["data"][0]["hovertemplate"] = "<br><img src='https://example.invalid'>"
+    assert p.build_plotly(chart) is None

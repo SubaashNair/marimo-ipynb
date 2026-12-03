@@ -17,7 +17,7 @@ dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6"
 Repository = "https://github.com/SubaashNair/marimo-ipynb"
 [project.optional-dependencies]
 plotly = ["plotly>=6,<7"]
-test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5", "plotly>=6,<7"]
+test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5", "plotly>=6,<7", "numpy>=1.26", "pandas>=2.1"]
 qa = ["ruff>=0.9", "pytest-playwright>=0.6"]
 release = ["build>=1.2", "twine>=5"]
 [tool.setuptools.packages.find]
