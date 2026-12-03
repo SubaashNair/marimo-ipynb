@@ -115,3 +115,11 @@ def test_legacy_conversion(tmp_path,version):
     assert marker in render_html(path)
     assert marker in mip.read_ipynb(path).text
     assert original==path.read_bytes()
+
+
+@pytest.mark.parametrize("payload",[{},{"cells":[{"cell_type":"markdown","source":"not v1"}]},{"cells":[None]},{"cells":[{"cell_type":"text","text":5}]},{"cells":[],"nbformat_minor":5},{"cells":[],"worksheets":[]}])
+def test_reject_unversioned_non_v1(tmp_path,payload):
+    path=tmp_path/"invalid.ipynb"
+    path.write_text(json.dumps(payload),encoding="utf-8")
+    with pytest.raises(ValueError,match="supported notebook version"):
+        render_html(path)

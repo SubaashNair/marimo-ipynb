@@ -99,6 +99,18 @@ def load_notebook(path, limits=None):
     check_depth(source, limits.json_depth)
     data = json.loads(source, object_pairs_hook=unique_object, parse_constant=reject_constant, parse_float=finite_float)
     check_nodes(data, limits.json_nodes)
+    # Historical v1 JSON has no nbformat field. Recognize only the narrow
+    # v1 cell structure, never assume arbitrary unversioned JSON is a notebook.
+    if isinstance(data, dict) and "nbformat" not in data:
+        cells = data.get("cells")
+        if (not isinstance(cells, list) or "worksheets" in data or
+                "nbformat_minor" in data or not all(
+                    isinstance(cell, dict) and (
+                        (cell.get("cell_type") == "text" and isinstance(cell.get("text"), str)) or
+                        (cell.get("cell_type") == "code" and isinstance(cell.get("code"), str))
+                    ) for cell in cells)):
+            raise ValueError("Expected a supported notebook version")
+        data["nbformat"] = 1
     if not isinstance(data, dict) or type(data.get("nbformat")) is not int or data["nbformat"] not in {1, 2, 3, 4}:
         raise ValueError("Expected a supported notebook version")
     # Normalize the already parsed object instead of parsing the JSON twice.
