@@ -160,11 +160,16 @@ def trace(value, budget):
         "xaxis": lambda v: choice(v, {"x"}), "yaxis": lambda v: choice(v, {"y"}),
         "alignmentgroup": text, "offsetgroup": text,
     }
+    if kind in {"bar", "histogram"}:
+        rules["marker"] = lambda v: mapping(v, {"color": color, "opacity": number, "pattern": lambda v: mapping(v, {"shape": lambda v: choice(v, {"", "/", "\\", "x", "-", "|", "+", "."})})})
     if kind == "scatter":
         rules.update(mode=lambda v: choice(v, {"lines", "markers", "lines+markers"}), line=lambda v: mapping(v, {"color": color, "width": number, "dash": lambda v: choice(v, {"solid", "dot", "dash", "longdash", "dashdot", "longdashdot"})}))
     if kind == "heatmap":
         rules["z"] = lambda v: array(v, budget, depth=2)
     if kind == "histogram":
+        rules["bingroup"] = text
+        rules["histfunc"] = lambda v: choice(v, {"count", "sum", "avg", "min", "max"})
+        rules["histnorm"] = lambda v: choice(v, {"", "percent", "probability", "density", "probability density"})
         rules["nbinsx"] = number
         rules["nbinsy"] = number
     result = mapping(value, rules)
@@ -190,6 +195,8 @@ def validate(payload):
     layout = mapping(layout, {"title": title, "xaxis": axis, "yaxis": axis,
         "showlegend": boolean, "barmode": lambda v: choice(v, {"group", "stack", "relative", "overlay"}),
         "hovermode": lambda v: choice(v, {"closest", "x", "y", "x unified", "y unified"}),
+        "boxmode": lambda v: choice(v, {"group", "overlay"}),
+        "bargap": number, "bargroupgap": number,
         "autosize": boolean, "dragmode": lambda v: choice(v, {"zoom", "pan", "select", "lasso"}),
         "legend": lambda v: mapping(v, {"title": title, "tracegroupgap": number}),
         "margin": lambda v: mapping(v, {"l": number, "r": number, "t": number, "b": number, "pad": number})})

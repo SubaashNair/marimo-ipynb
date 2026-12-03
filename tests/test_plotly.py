@@ -135,7 +135,7 @@ def test_actual_plotly_express(kind):
     fig = getattr(px,kind)(df,x="x",y="y",color="group",title="Actual Express")
     saved = json.loads(fig.to_json())
     result = p.build_plotly(saved)
-    assert result is not None, saved
+    assert result is not None, p.validate(saved)
     assert len(json.loads(result.figure_json)["data"]) == len(fig.data)
 
 
