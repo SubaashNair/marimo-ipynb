@@ -1,10 +1,19 @@
 import time
+from collections.abc import Callable
 
-from playwright.sync_api import expect
+from playwright.sync_api import Locator, expect
 
 
-def wait_state(chart, expression):
+def wait_state(chart: Locator, expression: str, retry: Callable[[], None] | None = None,
+               retry_after: float = 3) -> None:
+    """Poll until expression holds. If retry is given, re-run it every retry_after seconds.
+
+    On a cold first session the chart can re-render just after an interaction,
+    restoring the original figure and discarding the toggle (seen in CI traces).
+    Re-applying the action only while the state is still unmet cannot double-toggle.
+    """
     deadline = time.monotonic() + 15
+    next_retry = time.monotonic() + retry_after
     while time.monotonic() < deadline:
         try:
             if chart.evaluate(expression):
@@ -12,6 +21,9 @@ def wait_state(chart, expression):
         except Exception:
             # A reactive rerender can detach the old chart; resolve the locator again.
             pass
+        if retry and time.monotonic() >= next_retry:
+            retry()
+            next_retry = time.monotonic() + retry_after
         chart.page.wait_for_timeout(100)
     raise AssertionError("Plotly state did not change: " + expression)
 
@@ -32,9 +44,10 @@ def test_plotly_render_and_legend(page, plotly_viewer_url):
     legend = chart.locator(".legendtoggle").first
     expect(legend).to_be_visible()
     legend.click()
-    wait_state(chart, "el => el.data?.[0]?.visible === 'legendonly'")
+    wait_state(chart, "el => el.data?.[0]?.visible === 'legendonly'", retry=legend.click)
     legend.click()
-    wait_state(chart, "el => el.data?.[0] && el.data[0].visible !== 'legendonly' && el.data[0].visible !== false")
+    wait_state(chart, "el => el.data?.[0] && el.data[0].visible !== 'legendonly' && el.data[0].visible !== false",
+               retry=legend.click)
     assert not external
 
 
