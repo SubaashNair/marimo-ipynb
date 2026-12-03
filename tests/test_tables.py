@@ -113,3 +113,16 @@ def test_adapter_and_reader(tmp_path, monkeypatch):
     assert p.read_bytes() == before
     assert "<table>" in to_marimo(TableData(("x",), (), "structured"), mo, OPT)
     assert to_marimo(HtmlResult("plain"), mo, OPT) == "plain"
+
+def test_html_shape_budget_and_header_only(monkeypatch):
+    empty = '<table class="dataframe"><thead><tr><th>Header</th></tr></thead><tbody></tbody></table>'
+    assert table.render_table(empty, "text/html").rows == ()
+    monkeypatch.setattr(table, "MAX_CELLS", 2)
+    assert table.render_table(HTML, "text/html") is None
+
+
+def test_css_is_discarded():
+    payload = HTML.replace("color: red", "background: url(https://example.invalid/pixel)")
+    result = table.render_table(payload, "text/html")
+    assert result is not None
+    assert "example.invalid" not in to_html(result)
