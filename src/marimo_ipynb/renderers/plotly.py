@@ -229,7 +229,7 @@ def build_plotly(payload):
     try:
         encoded = validate(payload)
         from plotly.graph_objects import Figure
-        figure = Figure(json.loads(encoded))
+        Figure(json.loads(encoded))  # raises on figures Plotly rejects
         return PlotlyData(figure_json=encoded)
     except (InvalidFigure, ImportError, ValueError, OverflowError, TypeError):
         return None

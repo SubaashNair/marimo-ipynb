@@ -106,7 +106,7 @@ class PandasParser(HTMLParser):
         }
         if tag not in allowed or parent not in allowed[tag]:
             raise InvalidTable("unsupported HTML structure")
-        for key, value in attrs:
+        for key, _value in attrs:
             if key not in {"class", "id", "border", "style", "scoped"}:
                 raise InvalidTable("unsupported HTML attribute")
         if tag == "table":

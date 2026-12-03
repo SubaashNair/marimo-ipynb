@@ -4,7 +4,7 @@ from typing import Callable
 from time import perf_counter
 from .diagnostics import DiagnosticCode as Code, current, record_output
 
-from .models import HtmlResult, TableData, PlotlyData
+from .models import HtmlResult, TableData
 from dataclasses import replace
 from .renderers.plotly import MIME, build_plotly
 from .renderers.table import render_table

@@ -10,7 +10,7 @@ from PIL import Image
 from marimo_ipynb import RenderOptions, ResourceLimits, read_ipynb
 from marimo_ipynb.limits import rendering_budget
 from marimo_ipynb.reader import render_html
-from marimo_ipynb.renderers.image import _image_data, _resolve
+from marimo_ipynb.renderers.image import _image_data
 from marimo_ipynb.registry import render_bundle
 
 

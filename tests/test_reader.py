@@ -1,6 +1,5 @@
 import base64
 import importlib.util
-from pathlib import Path
 import nbformat as n
 import pytest
 from marimo_ipynb.reader import render_html, read_ipynb
@@ -29,7 +28,8 @@ def test_outputs_and_visibility(tmp_path):
     assert 'dangerous_call' not in result and 'hello' not in result
 
 def test_unsafe_images_and_html(tmp_path):
-    root = tmp_path / 'nested'; root.mkdir()
+    root = tmp_path / 'nested'
+    root.mkdir()
     (tmp_path / 'secret.png').write_bytes(base64.b64decode(PNG))
     (root / 'link.png').symlink_to(tmp_path / 'secret.png')
     path = sample(root, [n.v4.new_markdown_cell('![a](../secret.png) ![b](link.png) ![c](https://example.com/p.png)\n<script>alert(1)</script>')])

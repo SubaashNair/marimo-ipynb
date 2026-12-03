@@ -25,10 +25,10 @@ class ResourceLimits:
     image_max_total_pixels: int = 50000000
 
     def __post_init__(self):
-        for field in fields(self):
-            value = getattr(self, field.name)
+        for item in fields(self):
+            value = getattr(self, item.name)
             if type(value) is not int or value <= 0:
-                raise ValueError(field.name + " must be a positive integer")
+                raise ValueError(item.name + " must be a positive integer")
         if self.json_depth > 128:
             raise ValueError("json_depth must not exceed 128")
 

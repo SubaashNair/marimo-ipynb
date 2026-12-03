@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from html import escape
 import re
 from uuid import uuid4
-from markdown_it import MarkdownIt
 
 
 @dataclass(frozen=True)

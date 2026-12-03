@@ -9,9 +9,9 @@ from .adapters.html import to_html
 from .models import HtmlResult, PlotlyData
 import json
 from .adapters.marimo import to_marimo
-from .registry import render_output as _output
-from .renderers.image import _image_data, _resolve
-from .renderers.markdown import _markdown, _native_markdown, _native_parts, _safe_math
+from .registry import render_output as _output  # noqa: F401  # legacy private alias
+from .renderers.image import _image_data, _resolve  # noqa: F401  # private aliases kept for tests
+from .renderers.markdown import _markdown, _native_markdown, _native_parts, _safe_math  # noqa: F401  # private aliases kept for tests
 from .renderers.code import _code_fence
 from .renderers.text import _pre
 

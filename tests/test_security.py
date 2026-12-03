@@ -1,5 +1,4 @@
 import json
-import base64
 import nbformat
 import pytest
 from marimo_ipynb import RenderOptions, ResourceLimits, ResourceLimitError, read_ipynb
