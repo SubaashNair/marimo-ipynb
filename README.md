@@ -2,7 +2,7 @@
 
 Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
 
-**Status:** private 0.3.0rc1 release candidate in validation; not published to PyPI. Independent project, not an official marimo API.
+**Status:** private 0.3.0 stable-version candidate in validation (not released); not published to PyPI. Independent project, not an official marimo API.
 
 ## Install from a local checkout
 
@@ -57,7 +57,7 @@ python examples/generate_benchmark.py
 marimo edit examples/benchmark_viewer.py
 ```
 
-See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). Dev5 passed 246 distinct tests, nine CI jobs and 96.29% combined coverage. RC1 adds Windows and pinned Marimo compatibility jobs; their results must be verified separately.
+See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). Dev5 passed 246 distinct tests, nine CI jobs and 96.29% combined coverage. RC1 passed all 12 CI jobs on rerun, with 266 distinct cases. The first legend test failure remains an intermittent reliability concern. Stable candidate checks are separate.
 
 ## Licence and contribution
 
@@ -109,4 +109,6 @@ For cache and diagnostics isolation run `python scripts/benchmark_isolation.py -
 
 ## Release candidate reference
 
-See [public API](docs/api.md), [performance evidence](docs/performance.md), [security boundaries](docs/security.md), and [0.3.0 release checklist](docs/release-checklist.md). Python 3.10–3.13 and Marimo 0.26.0 are the tested target; Windows validation is pending. The dependency declaration remains unchanged to avoid an unverified minimum-version claim. Other Marimo versions are not guaranteed. No publication or merge is authorized.
+See [public API](docs/api.md), [performance evidence](docs/performance.md), [security boundaries](docs/security.md), and [0.3.0 release checklist](docs/release-checklist.md). Python 3.10–3.13 and Marimo 0.26.0 are the tested target; Windows Python 3.10 and 3.13 passed RC1 validation. The dependency declaration remains unchanged to avoid an unverified minimum-version claim. Other Marimo versions are not guaranteed. No publication or merge is authorized.
+
+Before release, follow [owner acceptance testing](docs/owner-uat.md). Stable-version metadata does not mean the package has been released.

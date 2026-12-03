@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 (unreleased; approval pending)
+
+- Consolidate rich saved tables and Plotly, presentation presets, bounded admission, raster caching and diagnostics from development milestones below.
+- Retain frozen RC1 public API and legacy notebook normalization.
+- Add repeated browser reliability gate and local owner acceptance procedure.
+- Known limitations: restricted MIME support, large raster latency, host MathJax network requests, Windows path-based filesystem checks, intermittent legend interaction observed in RC1. No sandbox guarantee.
+
+
 ## 0.3.0rc1 (unreleased)
 
 - Freeze public interfaces and add API contract and historical notebook tests.
