@@ -32,3 +32,36 @@ Negative overhead is measurement variability, not a causal speedup. Large raster
 Medium cProfile cache-on: 0.591 s, 1,543,697 calls; cumulative adapter 0.296 s, Markdown 0.179 s, deepcopy 0.170 s, 66 Figure constructors for 33 charts 0.164 s, table construction 0.037 s. Cumulative times overlap; profiled timings are not normal latency. No late removal of validation or mutable widget caching.
 
 Reproduce with scripts/benchmark_rendering.py, compare_benchmarks.py and benchmark_isolation.py. Use matched dependencies, hardware and versions; report raw samples and median, avoid universal speed claims. CI artifacts are private and may expire. No hard latency gate or browser performance guarantee.
+
+## Stable candidate 0.3.0 — final paired Linux run
+
+Commit `abbcfc27b1ebfe901536900353787f402a874995`, workflow 47102875160, job 144240901753, [raw evidence](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47102875160/artifacts/15716403618). Same-run dev4 baseline and candidate, five warm samples per workload.
+
+| Workload | Dev4 median ms | Candidate median ms | Dev4 peak Python bytes | Candidate peak Python bytes |
+|---|---:|---:|---:|---:|
+| Small | 9.205461 | 7.697663 | 104864460 | 178938 |
+| Medium | 172.965952 | 150.360779 | 104864467 | 8079793 |
+| Large | 768.401863 | 740.754633 | 104864420 | 2510289 |
+| Repeated raster | 86.689088 | 83.231236 | 104864338 | 1820590 |
+
+| Workload | Cache speedup | Diagnostic overhead ratio |
+|---|---:|---:|
+| Medium | 1.006159 | 1.005025 |
+| Repeated raster | 1.042106 | 1.020204 |
+| Large raster | 1.000752 | 0.983757 |
+| Animated GIF | 2.343295 | 1.009735 |
+
+All four medians improved in this run; not universal speed guarantees. Peak traced allocations fell approximately 92.3–99.83%. Diagnostic ratios below one reflect measurement noise. Earlier RC1 run had small/medium latency increases, so no causal claim of consistent speedup. Large-raster latency remains a known limitation.
+
+### Owner-reported stable UAT (MacBook, Marimo 0.26.0)
+
+88 cells, 23 saved outputs per render, 456048 input bytes, unchanged source. All eight renders returned 23 rendered outputs, zero reported fallbacks or rejections. Four HTML table representations, six plain text, eleven stream, two PNG; no selected Plotly MIME. One sample per configuration in fixed order, not a controlled benchmark.
+
+| Preset | Native ms | Static ms | Native charged bytes | Static charged bytes |
+|---|---:|---:|---:|---:|
+| Default | 967.163 | 53.335 | 421007 | 426399 |
+| Teaching | 287.425 | 54.179 | 432103 | 443828 |
+| Compact | 268.285 | 53.581 | 421007 | 433561 |
+| Report | 278.042 | 54.825 | 429384 | 441109 |
+
+First native call may include initialization; no preset ranking inferred. Charged bytes are not memory usage. Owner reported all ten visual checks passed. No private notebook paths or contents included.

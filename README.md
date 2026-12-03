@@ -2,7 +2,7 @@
 
 Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
 
-**Status:** private 0.3.0 stable-version candidate in validation (not released); not published to PyPI. Independent project, not an official marimo API.
+**Status:** private 0.3.0 stable-version candidate accepted in technical and owner testing; release approval pending (not released); not published to PyPI. Independent project, not an official marimo API.
 
 ## Install from a local checkout
 
@@ -57,7 +57,7 @@ python examples/generate_benchmark.py
 marimo edit examples/benchmark_viewer.py
 ```
 
-See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). Dev5 passed 246 distinct tests, nine CI jobs and 96.29% combined coverage. RC1 passed all 12 CI jobs on rerun, with 266 distinct cases. The first legend test failure remains an intermittent reliability concern. Stable candidate checks are separate.
+See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). Dev5 passed 246 distinct tests, nine CI jobs and 96.29% combined coverage. RC1 passed all 12 CI jobs on rerun, with 266 distinct cases. The first legend test failure remains an intermittent reliability concern. Stable candidate passed 13 CI jobs, 266 distinct cases and ten independent legend sessions; owner programmatic and visual acceptance passed. See release checklist for the validated commit and pending final documentation checks.
 
 ## Licence and contribution
 
