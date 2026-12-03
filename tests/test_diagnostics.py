@@ -101,3 +101,68 @@ def test_cache_eviction():
 def test_cache_option():
     with pytest.raises(ValueError):
         RenderOptions(cache_images=1)
+
+
+@pytest.mark.parametrize("native",[False,True])
+def test_cache_hits_cannot_bypass_budget(tmp_path,native):
+    from marimo_ipynb.limits import rendering_budget, charge
+    buf=BytesIO()
+    Image.new("RGB",(8,8)).save(buf,format="PNG")
+    data=buf.getvalue()
+    uri=image._image_data(data,"image/png")
+    with rendering_budget(ResourceLimits(aggregate_bytes=len(uri)*2-1),cache_enabled=native):
+        assert image._image_data(data,"image/png")==uri
+        charge(len(uri))
+        with pytest.raises(ResourceLimitError):
+            image._image_data(data,"image/png")
+
+
+def test_cache_does_not_cross_limits_or_mime(tmp_path):
+    from marimo_ipynb.limits import rendering_budget
+    buf=BytesIO()
+    Image.new("RGB",(8,8)).save(buf,format="PNG")
+    data=buf.getvalue()
+    with rendering_budget(ResourceLimits()):
+        assert image._image_data(data,"image/png")
+        assert image._image_data(data,"image/jpeg") is None
+        assert image._image_data(data,"image/png")
+    with rendering_budget(ResourceLimits(image_max_pixels=1)):
+        assert image._image_data(data,"image/png") is None
+
+
+def test_cache_local_file_change_and_symlink(tmp_path):
+    from marimo_ipynb.limits import rendering_budget
+    root=tmp_path/"root"
+    root.mkdir()
+    path=root/"image.png"
+    outside=tmp_path/"outside.png"
+    Image.new("RGB",(8,8),"red").save(path)
+    Image.new("RGB",(8,8),"blue").save(outside)
+    with rendering_budget(ResourceLimits()):
+        first=image._resolve("image.png",root,{})
+        assert first
+        Image.new("RGB",(8,8),"green").save(path)
+        second=image._resolve("image.png",root,{})
+        assert second and second!=first
+        path.unlink()
+        path.symlink_to(outside)
+        assert image._resolve("image.png",root,{}) is None
+
+
+def test_diagnostics_context_after_failure(tmp_path):
+    from marimo_ipynb.diagnostics import current
+    path=sample(tmp_path)
+    with pytest.raises(ResourceLimitError):
+        read_ipynb_with_diagnostics(path,options=RenderOptions(limits=ResourceLimits(notebook_bytes=1)))
+    assert current() is None
+    assert len(read_ipynb_with_diagnostics(path).diagnostics.cells)==2
+
+
+def test_invalid_raster_not_cached():
+    from marimo_ipynb.limits import rendering_budget,current_cache
+    with rendering_budget(ResourceLimits()):
+        bad=b"\x89PNG\r\n\x1a\n"+b"bad"
+        assert image._image_data(bad,"image/png") is None
+        assert image._image_data(bad,"image/png") is None
+        stats=current_cache().stats()
+        assert stats.entries==0 and stats.misses==2 and stats.hits==0

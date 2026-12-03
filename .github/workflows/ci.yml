@@ -116,6 +116,7 @@ jobs:
           python scripts/benchmark_rendering.py --output optimized.json
           python scripts/compare_benchmarks.py baseline.json optimized.json > comparison.json
           cat comparison.json
+          python scripts/benchmark_isolation.py --output isolation.json --profile medium-profile.txt
       - uses: actions/upload-artifact@v6
         with:
           name: rendering-comparison
@@ -123,3 +124,5 @@ jobs:
             baseline.json
             optimized.json
             comparison.json
+            isolation.json
+            medium-profile.txt

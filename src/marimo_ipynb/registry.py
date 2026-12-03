@@ -63,12 +63,13 @@ def render_output(output):
     return render_bundle(output.get('data', {}))
 
 def resolve_output(output, options, *, native=True):
-    started = perf_counter()
     diagnostic = current() is not None
+    started = perf_counter() if diagnostic else 0.0
     kind = output.get('output_type')
     if kind in {'stream', 'error'}:
         result = HtmlResult(render_output(output))
-        record_output(kind, [], started)
+        if diagnostic:
+            record_output(kind, [], started)
         return result
     data = output.get('data', {})
     renderers = RICH_RENDERERS if options.rich_tables else DEFAULT_RENDERERS
@@ -83,7 +84,8 @@ def resolve_output(output, options, *, native=True):
         chart = build_plotly(data[MIME])
         if chart is not None:
             result = replace(chart, fallback_html=render_bundle(data, DEFAULT_RENDERERS))
-            record_output(MIME, [], started)
+            if diagnostic:
+                record_output(MIME, [], started)
             return result
         if diagnostic:
             from importlib.util import find_spec
