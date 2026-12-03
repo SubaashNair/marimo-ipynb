@@ -88,3 +88,23 @@ def test_enhanced_math(tmp_path):
     source = "Values $x=1$ and $y=2$."
     assert _native_parts(source,tmp_path,{},enhanced_math=True)==[source]
     assert not any(part.startswith("Values") for part in _native_parts(source,tmp_path,{}))
+
+
+@pytest.mark.parametrize("collapse",[False,True])
+def test_static_exact_budget(tmp_path,collapse):
+    from marimo_ipynb import ResourceLimits, ResourceLimitError
+    path = sample(tmp_path)
+    p = PresentationOptions(show_toc=True,collapse_outputs=collapse,show_cell_numbers=True)
+    rendered = render_html(path,options=RenderOptions(presentation=p))
+    size = len(rendered.encode("utf-8"))
+    assert len(render_html(path,options=RenderOptions(presentation=p,limits=ResourceLimits(aggregate_bytes=size))).encode("utf-8")) == size
+    with pytest.raises(ResourceLimitError):
+        render_html(path,options=RenderOptions(presentation=p,limits=ResourceLimits(aggregate_bytes=size-1)))
+
+
+def test_static_output_budget_many(tmp_path):
+    from marimo_ipynb import ResourceLimits, ResourceLimitError
+    path = tmp_path/"outputs.ipynb"
+    nbformat.write(nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("pass",outputs=[nbformat.v4.new_output("stream",name="stdout",text="x"*1000) for _ in range(8)])]),path)
+    with pytest.raises(ResourceLimitError):
+        render_html(path,options=RenderOptions(presentation=PresentationOptions(collapse_outputs=True),limits=ResourceLimits(aggregate_bytes=3000)))

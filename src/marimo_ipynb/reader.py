@@ -88,13 +88,13 @@ def _present_html(path, notebook, options, show_code, show_outputs):
         content = []
         if cell.cell_type == "markdown":
             markup = style_images(_markdown(cell.source, path.parent, cell.get("attachments", {})), p)
-            content.append(index.add(markup) if p.show_toc else markup)
+            content.append(_account_text(index.add(markup) if p.show_toc else markup))
         elif cell.cell_type == "raw":
-            content.append(_pre(cell.source))
+            content.append(_account_text(_pre(cell.source)))
         elif cell.cell_type == "code":
             if show_code:
                 code = _pre(cell.source)
-                content.append(details("Code", code) if p.collapse_code else code)
+                content.append(_account_text(details("Code", code) if p.collapse_code else code))
             if show_outputs:
                 outputs = []
                 for output in cell.get("outputs", []):
@@ -102,15 +102,22 @@ def _present_html(path, notebook, options, show_code, show_outputs):
                     outputs.append(_account_text(markup))
                 if outputs:
                     markup = "\n".join(outputs)
-                    content.append(details("Saved outputs", markup) if p.collapse_outputs else markup)
+                    if p.collapse_outputs:
+                        charge(len(details("Saved outputs", "").encode("utf-8")))
+                        markup = details("Saved outputs", markup)
+                    charge(len(outputs) - 1)
+                    content.append(markup)
         if content:
             label = cell_label(number) if p.show_cell_numbers else ""
-            # Charge the whole section; output markup already charged above, conservatively twice.
-            parts.append(_account_text('<section style="margin-bottom:' + str(p.cell_spacing*8) +
-                                       'px">' + label + "\n".join(content) + '</section>'))
+            opening = '<section style="margin-bottom:' + str(p.cell_spacing*8) + 'px">' + label
+            closing = "</section>"
+            charge(len((opening + closing).encode("utf-8")) + len(content) - 1)
+            parts.append(opening + "\n".join(content) + closing)
     if p.show_toc:
         parts.insert(0, _account_text(index.toc()))
-    return '<div class="marimo-ipynb">' + "\n".join(parts) + '</div>'
+    opening, closing = '<div class="marimo-ipynb">', "</div>"
+    charge(len(opening + closing) + max(0, len(parts) - 1))
+    return opening + "\n".join(parts) + closing
 
 
 def _present_native(path, notebook, options, show_code, show_outputs, mo):
