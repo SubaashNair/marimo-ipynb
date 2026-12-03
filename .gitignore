@@ -12,3 +12,8 @@ examples/rendering_large.ipynb
 
 test-results/
 .ruff_cache/
+
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/

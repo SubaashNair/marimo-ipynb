@@ -3,14 +3,15 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "marimo-ipynb"
-version = "0.2.0.dev3"
+version = "0.2.0rc1"
 description = "Read-only Jupyter notebook previews for marimo"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6"]
 [project.optional-dependencies]
-test = ["pytest>=7", "Pillow>=10"]
+test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5"]
 qa = ["ruff>=0.9", "pytest-playwright>=0.6"]
+release = ["build>=1.2", "twine>=5"]
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.pytest.ini_options]
@@ -18,3 +19,10 @@ pythonpath = ["src"]
 
 [tool.ruff.lint]
 select = ["E9", "F63", "F7", "F82"]
+
+[tool.coverage.run]
+source = ["marimo_ipynb"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
