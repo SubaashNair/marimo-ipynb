@@ -32,7 +32,11 @@ def test_image_size_limits(monkeypatch):
 
 def test_attachment_fallback(tmp_path):
     assert _resolve("attachment:missing.png", tmp_path, {}) is None
-    bundle = {"pic": {"image/png": "broken", "image/jpeg": "/9j/AA=="}}
+    from io import BytesIO
+    from PIL import Image
+    buffer = BytesIO()
+    Image.new("RGB", (1, 1)).save(buffer, format="JPEG")
+    bundle = {"pic": {"image/png": "broken", "image/jpeg": base64.b64encode(buffer.getvalue()).decode()}}
     assert _resolve("attachment:pic", tmp_path, bundle).startswith("data:image/jpeg;base64,")
     assert _resolve("attachment:pic", tmp_path, {"pic": {"image/png": "broken"}}) is None
 

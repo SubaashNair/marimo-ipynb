@@ -25,7 +25,11 @@ def test_registry_unregistered_content_not_rendered():
 
 def test_default_registry_raster_before_text():
     import base64
-    payload = base64.b64encode(b'\x89PNG\r\n\x1a\nfixture').decode()
+    from io import BytesIO
+    from PIL import Image
+    buffer = BytesIO()
+    Image.new('RGB', (1, 1)).save(buffer, format='PNG')
+    payload = base64.b64encode(buffer.getvalue()).decode()
     result = render_output({'output_type': 'display_data', 'data': {'text/plain': 'fallback', 'image/png': payload}})
     assert result.startswith('<img')
     assert 'fallback' not in result

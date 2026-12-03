@@ -71,7 +71,11 @@ def test_dispatch_and_adapters(monkeypatch):
 
 def test_raster_fallback():
     import base64
-    data = {"image/png": base64.b64encode(b"\x89PNG\r\n\x1a\nfixture").decode(), p.MIME: {"bad": 1}, "text/plain": "fallback"}
+    from io import BytesIO
+    from PIL import Image
+    buffer = BytesIO()
+    Image.new("RGB", (1, 1)).save(buffer, format="PNG")
+    data = {"image/png": base64.b64encode(buffer.getvalue()).decode(), p.MIME: {"bad": 1}, "text/plain": "fallback"}
     result = resolve_output({"data": data}, RenderOptions(interactive_plotly=True))
     assert result.html.startswith("<img")
 

@@ -91,3 +91,5 @@ Dev2 compatibility QA supports bounded little-endian Plotly typed arrays (i1/u1/
 ## Security and limits (dev3)
 
 `RenderOptions(limits=ResourceLimits(...))` configures notebook bytes, cell count, outputs per cell, JSON depth/node count and aggregate presentation bytes. Exceeding limits raises `ResourceLimitError`. See [threat model](docs/security.md). Notebook versions 1–4 are normalized to version 4; no notebook code execution. The library is not a sandbox.
+
+Raster admission also enforces `image_max_dimension=8192`, `image_max_pixels=25_000_000`, `image_max_frames=100`, and `image_max_total_pixels=50_000_000` through `ResourceLimits`. Pillow is now a runtime dependency for restricted-format image probing. Oversized or unrecognized raster representations fall back to text or an unavailable-image marker. This is not full image verification or sandboxing.

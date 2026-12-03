@@ -68,7 +68,8 @@ def test_path_escape(tmp_path):
     root = tmp_path / "root"
     root.mkdir()
     outside = tmp_path / "secret.png"
-    outside.write_bytes(b"\x89PNG\r\n\x1a\nfixture")
+    from PIL import Image
+    Image.new("RGB", (1, 1)).save(outside)
     (root / "link.png").symlink_to(outside)
     for ref in ("../secret.png", "%2e%2e/secret.png", "link.png", "file:///etc/passwd"):
         assert _resolve(ref, root, {}) is None

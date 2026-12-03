@@ -2,12 +2,52 @@ import base64
 import binascii
 import os
 import stat
-from ..limits import ensure_capacity, ResourceLimitError
+from io import BytesIO
+from PIL import Image
+from ..limits import ensure_capacity, ResourceLimitError, current_limits
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 _MAX_IMAGE = 10 * 1024 * 1024
 _MIMES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp'}
+
+_FORMATS = {"image/png": "PNG", "image/jpeg": "JPEG", "image/gif": "GIF", "image/webp": "WEBP"}
+
+
+def _within_dimensions(size, limits):
+    width, height = size
+    return (0 < width <= limits.image_max_dimension and
+            0 < height <= limits.image_max_dimension and
+            width * height <= limits.image_max_pixels)
+
+
+def _validate_raster(data, mime):
+    """Probe only the declared format; bound canvas and animation work.
+
+    Pillow may parse metadata or decode a previous animation frame during
+    seek. Never call load() or change Pillow's process-wide safety settings.
+    """
+    limits = current_limits()
+    try:
+        with Image.open(BytesIO(data), formats=[_FORMATS[mime]]) as image:
+            if image.format != _FORMATS[mime] or not _within_dimensions(image.size, limits):
+                return False
+            total = 0
+            for index in range(limits.image_max_frames + 1):
+                try:
+                    image.seek(index)
+                except EOFError:
+                    return index > 0
+                if index == limits.image_max_frames or not _within_dimensions(image.size, limits):
+                    return False
+                total += image.width * image.height
+                if total > limits.image_max_total_pixels:
+                    return False
+    except (OSError, ValueError, SyntaxError, TypeError, OverflowError,
+            Image.DecompressionBombError, Image.DecompressionBombWarning):
+        return False
+    return False
+
 
 def _image_data(data, mime):
     if mime not in _MIMES.values():
@@ -23,6 +63,8 @@ def _image_data(data, mime):
         return None
     signatures = {'image/png': b'\x89PNG\r\n\x1a\n', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/webp': b'RIFF'}
     if not data.startswith(signatures[mime]) or (mime == 'image/webp' and data[8:12] != b'WEBP'):
+        return None
+    if not _validate_raster(data, mime):
         return None
     ensure_capacity(4 * ((len(data) + 2) // 3) + len(mime) + 13)
     return f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
