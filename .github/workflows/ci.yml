@@ -17,16 +17,18 @@ jobs:
       matrix:
         python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]"
       - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
       - run: python -m compileall -q src tests examples scripts
       - run: python -m ruff check src tests examples scripts
       - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: coverage-python-${{ matrix.python }}
@@ -34,16 +36,18 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]"
       - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
       - run: python -m playwright install --with-deps chromium
       - run: python examples/generate_benchmark.py
       - run: python -m pytest tests/browser -v --browser chromium --tracing retain-on-failure --screenshot only-on-failure
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: browser-diagnostics
@@ -52,29 +56,31 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install build twine
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - run: python scripts/check_distribution.py
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: candidate-distributions
           path: dist/
   macos-uv:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - run: uv python install 3.13
       - run: uv venv --python 3.13 --managed-python
       - run: uv pip install --python .venv/bin/python -e ".[test,qa]"
       - run: .venv/bin/python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
       - run: .venv/bin/python -I -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: coverage-macos-uv
@@ -83,16 +89,18 @@ jobs:
   dependency-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m venv audit-env
       - run: audit-env/bin/python -m pip install ".[plotly]"
       - run: audit-env/bin/python -m pip freeze --exclude marimo-ipynb > audit-requirements.txt
       - run: python -m pip install "pip-audit>=2.9,<3"
       - run: python -m pip_audit -r audit-requirements.txt --no-deps --disable-pip --format json --output audit.json
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: dependency-audit
@@ -101,12 +109,14 @@ jobs:
   performance-comparison:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]"
       - run: |
           git worktree add --detach /tmp/mip-baseline db4a9f642c444a28f4f76ce60c09ea97c676c842
@@ -117,7 +127,7 @@ jobs:
           python scripts/compare_benchmarks.py baseline.json optimized.json > comparison.json
           cat comparison.json
           python scripts/benchmark_isolation.py --output isolation.json --profile medium-profile.txt
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: rendering-comparison
           path: |
@@ -134,14 +144,16 @@ jobs:
       matrix:
         python: ["3.10", "3.13"]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]"
       - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
       - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: coverage-windows-${{ matrix.python }}
@@ -149,10 +161,12 @@ jobs:
   marimo-compatibility:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]" "marimo==0.26.0"
       - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing
 
@@ -160,10 +174,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]" "marimo==0.26.0"
       - run: python -m playwright install --with-deps chromium
       - name: Ten independent legend sessions (no retries)
@@ -178,7 +194,7 @@ jobs:
           done
           echo "Legend reliability: $((10-failures))/10 passed"
           test "$failures" -eq 0
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: legend-reliability-diagnostics

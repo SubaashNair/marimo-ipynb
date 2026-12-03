@@ -20,3 +20,8 @@ htmlcov/
 
 venv/
 .venv_backup/
+
+# Local benchmark and owner UAT evidence (may contain private notebook details)
+owner-uat.json
+*_macbook.json
+benchmark-dependencies.txt
