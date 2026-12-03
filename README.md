@@ -2,7 +2,7 @@
 
 Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
 
-**Status:** private release candidate 0.2.0rc2; not yet published to PyPI. Independent project, not an official marimo API.
+**Status:** private 0.2.0 release preparation (final CI pending); not yet published to PyPI. Independent project, not an official marimo API.
 
 ## Install from a local checkout
 
@@ -48,6 +48,7 @@ Images are restricted to the notebook directory, including resolved symlink targ
 uv pip install -e ".[test,qa,release]"
 python -m compileall -q src tests examples scripts
 python -m ruff check src tests examples scripts
+python -I -c "from marimo_ipynb import read_ipynb"
 python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing
 python -m playwright install chromium
 python -m pytest tests/browser -v --browser chromium
@@ -55,8 +56,24 @@ python examples/generate_benchmark.py
 marimo edit examples/benchmark_viewer.py
 ```
 
-See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). The dev3 baseline passed the local macOS suite and the Linux Python 3.10–3.13 and Chromium CI matrix. Release candidate checks must be evaluated separately.
+See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). The dev3 baseline passed the local macOS suite and the Linux Python 3.10–3.13 and Chromium CI matrix. RC2 passed six remote CI jobs and achieved 99% combined coverage on Python 3.13. Stable-version checks must be evaluated separately.
 
 ## Licence and contribution
 
-The repository remains private. Licence selection and public distribution are pending owner approval. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Licensed under the [MIT License](LICENSE). The repository remains private; PyPI publication is deferred. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## macOS: editable installation cannot be imported
+
+If installation succeeds but importing fails, confirm the active interpreter with `python -I -c "import marimo_ipynb; print(marimo_ipynb.__file__)"`. Use `python -v -c "import marimo_ipynb" 2>&1 | grep -E 'pth|editable|Error'` to inspect startup. On macOS, Python may skip .pth files carrying hidden filesystem flags. Inspect flags with `find .venv -name '*.pth' -exec ls -lO {} \\;`.
+
+For a trusted local project virtual environment only, the following repaired the reported issue on macOS with Python 3.13.9:
+
+```bash
+chflags -R nohidden .venv
+.venv/bin/python -I -c "import marimo_ipynb; print(marimo_ipynb.__file__)"
+.venv/bin/python -m marimo edit examples/benchmark_viewer.py
+```
+
+Do not apply the flag change to system Python or unrelated directories. This is a manual troubleshooting step, never an automatic library action. If flags recur, try a fresh non-hidden virtual environment or a non-editable install. See [CPython issue #148121](https://github.com/python/cpython/issues/148121). The reason the flags were initially applied was not established.
+
+You may activate the project's environment and navigate to another working directory before launching marimo; notebook and image paths retain their documented resolution rules.

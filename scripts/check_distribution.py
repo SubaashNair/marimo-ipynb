@@ -14,7 +14,7 @@ import nbformat
 from marimo_ipynb import read_ipynb
 from marimo_ipynb.reader import render_html
 
-assert version("marimo-ipynb") == "0.2.0rc2"
+assert version("marimo-ipynb") == "0.2.0"
 path = Path("sample.ipynb")
 marker = Path("executed.txt")
 nbformat.write(nbformat.v4.new_notebook(cells=[

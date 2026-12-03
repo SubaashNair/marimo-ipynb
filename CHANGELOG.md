@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (release preparation)
+
+- Adopt MIT licence and SPDX package metadata.
+- Enforce 90% combined statement and branch coverage; remove pytest source path injection.
+- Verify editable imports in isolated Python before tests; add macOS uv compatibility job.
+- Modernize GitHub Actions to Node 24-based versions.
+- Document macOS hidden .pth flag recovery and external-directory usage.
+- Retain RC2 rendering API and behavior.
+
 ## 0.2.0rc2 (unreleased)
 
 - Add regression coverage for invalid images, size limits, attachment fallback, file access failures, unsupported notebook extensions and restricted math.

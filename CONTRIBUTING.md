@@ -1,6 +1,6 @@
 # Contributing
 
-The repository is currently private and the licence is pending owner approval. External contributions and redistribution are not yet authorized by this document.
+The repository is private and the code is MIT licensed. Repository access and official publication remain controlled by the owner; the licence governs use and redistribution of copies received.
 
 For authorized collaborators: use a feature branch and draft pull request. Include a concise reproduction, tests, and screenshots where rendering changes. Never commit student work, credentials, private notebook contents or generated benchmark assets. Use synthetic fixtures.
 

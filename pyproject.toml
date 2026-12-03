@@ -1,12 +1,18 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "marimo-ipynb"
-version = "0.2.0rc2"
+version = "0.2.0"
 description = "Read-only Jupyter notebook previews for marimo"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3.10", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13"]
+
+[project.urls]
+Repository = "https://github.com/SubaashNair/marimo-ipynb"
 dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6"]
 [project.optional-dependencies]
 test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5"]
@@ -14,8 +20,6 @@ qa = ["ruff>=0.9", "pytest-playwright>=0.6"]
 release = ["build>=1.2", "twine>=5"]
 [tool.setuptools.packages.find]
 where = ["src"]
-[tool.pytest.ini_options]
-pythonpath = ["src"]
 
 [tool.ruff.lint]
 select = ["E9", "F63", "F7", "F82"]
@@ -26,3 +30,4 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 90

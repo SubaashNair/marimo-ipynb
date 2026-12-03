@@ -1,24 +1,15 @@
-# Release candidate checklist
+# Stable 0.2.0 release checklist
 
-- [x] Record dev3 local and remote QA baseline.
-- [x] RC1 Linux compatibility and browser jobs pass.
-- [ ] RC2 Linux compatibility, browser and package jobs pass.
-- [x] Review RC1 line and branch coverage (84% combined; 148/168 statements).
-- [ ] Confirm RC2 coverage; proposed target 90% combined.
-- [x] RC1 wheel and sdist build; Twine strict check passes.
-- [x] RC1 both artifacts install in isolated environments and pass smoke tests.
-- [ ] Verify package name availability before publishing.
-- [ ] Review dependency bounds and pytest warning.
-- [ ] Owner approves licence and package metadata.
-- [ ] Review security limitations and manual visual acceptance.
-- [ ] Owner approves merge, tag and public distribution separately.
+- [x] RC2 remote CI: six jobs passed.
+- [x] RC2 Python 3.13: 40 non-browser tests, 99% combined coverage, 168/168 statements.
+- [x] RC2 browser and distribution jobs passed.
+- [x] User confirmed macOS isolated editable import after removing hidden flags, benchmark rendering, and real notebook rendering from another working directory.
+- [x] Owner approved MIT licence and 90% coverage enforcement.
+- [x] Add macOS uv CI and independent import checks; remove pytest path injection.
+- [x] Update version and distribution smoke-test expectation to 0.2.0.
+- [ ] Verify final stable CI, including macOS and coverage gate.
+- [ ] Review security limitations and remaining dependency warnings.
+- [ ] Approve merge and private release tag separately.
+- [ ] Verify PyPI name availability before any future publication.
 
-## Local package validation
-
-Use a fresh checkout or ensure dist/ contains no old artifacts:
-
-    python -m build
-    python -m twine check --strict dist/*
-    python scripts/check_distribution.py
-
-No upload commands are included. Do not publish from this checklist.
+Repository remains private. No PyPI upload is authorized. Build locally with python -m build, python -m twine check --strict dist/*, and python scripts/check_distribution.py in a clean checkout.
