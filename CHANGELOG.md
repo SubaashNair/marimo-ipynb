@@ -5,6 +5,7 @@
 - Consolidate rich saved tables and Plotly, presentation presets, bounded admission, raster caching and diagnostics from development milestones below.
 - Retain frozen RC1 public API and legacy notebook normalization.
 - Add repeated browser reliability gate and local owner acceptance procedure. Validated candidate: 13 CI jobs, 266 distinct tests, 10 independent legend sessions, owner UAT 8/8 renders and 10/10 visual checks. See docs/release-checklist.md and docs/performance.md.
+- Harden CI after acceptance: Plotly legend test re-applies a toggle lost to a chart re-render, actions pinned to commit SHAs, pip caching, broader ruff rules. Revalidated at 7b27d11 (13 CI jobs, 2054 executions).
 - Known limitations: restricted MIME support, large raster latency, host MathJax network requests, Windows path-based filesystem checks, intermittent legend interaction observed in RC1. No sandbox guarantee.
 
 

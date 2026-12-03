@@ -36,3 +36,17 @@ Owner-reported local UAT: package 0.3.0, Marimo 0.26.0, representative NLP teach
 - [ ] Public distribution/PyPI requires separate authorization.
 
 Prior intermittent legend failure remains unexplained; ten independent passes are evidence, not a guarantee. No merge/tag/release authorized by recording this checklist.
+
+## Revalidated head after CI and test hardening — 2026-12-03
+
+Three non-documentation commits followed the acceptance evidence above, so the documentation-only follow-up item no longer described the head:
+
+- `8506619` test: re-apply the Plotly legend toggle when a re-render discards it. The trace of the failed first attempt in workflow 47104699323 showed the click hid the trace, then the chart re-rendered with the original figure. The test now re-clicks every 3 s while the expected state is unmet. No pytest-level retries were added.
+- `4ae02b0` ci: actions pinned to commit SHAs, pip caching, local owner UAT and MacBook benchmark outputs ignored.
+- `7b27d11` chore: ruff broadened to E4/E7/E9/F/B. Source edits remove unused imports and names and rename one loop variable; the Plotly `Figure()` validation call and private reader test aliases are retained. No intended behavior change.
+
+Validated code head: `7b27d114a5c1dfa79268cc6c3ebcdf78132783da`, [workflow 47118604528](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47118604528): all 13 jobs successful. 254 non-browser cases in each of eight Python jobs (96.71% Linux/macOS, 96.01% Windows), 12 Chromium cases, ten independent legend sessions without retries (10/10). 266 distinct cases, 2054 executions. Clean distributions, dependency audit (no known vulnerabilities) and paired performance benchmarks passed. Owner UAT was performed on `abbcfc2` and was not repeated; the intervening source changes are lint-only.
+
+- [x] Code head `7b27d11` CI verified.
+- [ ] This documentation-only commit's CI passes; confirm exact head and base before merge.
+
