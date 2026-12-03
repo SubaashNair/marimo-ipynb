@@ -77,3 +77,7 @@ chflags -R nohidden .venv
 Do not apply the flag change to system Python or unrelated directories. This is a manual troubleshooting step, never an automatic library action. If flags recur, try a fresh non-hidden virtual environment or a non-editable install. See [CPython issue #148121](https://github.com/python/cpython/issues/148121). The reason the flags were initially applied was not established.
 
 You may activate the project's environment and navigate to another working directory before launching marimo; notebook and image paths retain their documented resolution rules.
+
+## Experimental rich saved tables (0.3.0.dev1)
+
+Opt in with `from marimo_ipynb import RenderOptions` and `read_ipynb(path, options=RenderOptions(rich_tables=True, table_page_size=20))`. Default behavior remains unchanged. Supports rectangular Pandas HTML snapshots and dataresource JSON schema/records. HTML values stay textual; structured scalar types are preserved except integers outside JavaScript safe range, which become strings. Index and duplicate HTML headers get unique labels. MultiIndex spans, arbitrary HTML, markup-bearing cell text, styled output and malformed or oversized tables fall back to saved raster/plain text. No original dataset recovery. Native table search, sorting and pagination are delegated to Marimo; downloads disabled initially. No Plotly support. Run `python -m marimo edit examples/rich_table_viewer.py` for the synthetic fixture.

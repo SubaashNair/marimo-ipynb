@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from typing import Callable
 
+from .models import HtmlResult, TableData
+from .renderers.table import render_table
 from .renderers.image import _MIMES, _image_data
 from .renderers.text import render_plain, render_stream, render_error
 
@@ -9,7 +11,7 @@ from .renderers.text import render_plain, render_stream, render_error
 @dataclass(frozen=True)
 class MimeRenderer:
     mime_types: tuple[str, ...]
-    render: Callable[[object, str], str | None]
+    render: Callable[[object, str], str | TableData | None]
 
 
 def render_raster(payload, mime):
@@ -20,6 +22,12 @@ def render_raster(payload, mime):
 DEFAULT_RENDERERS = (
     MimeRenderer(tuple(dict.fromkeys(_MIMES.values())), render_raster),
     MimeRenderer(('text/plain',), render_plain),
+)
+
+
+RICH_RENDERERS = (
+    MimeRenderer(('application/vnd.dataresource+json', 'text/html'), render_table),
+    *DEFAULT_RENDERERS,
 )
 
 
@@ -45,3 +53,10 @@ def render_output(output):
     if kind == 'error':
         return render_error(output)
     return render_bundle(output.get('data', {}))
+
+def resolve_output(output, options):
+    kind = output.get('output_type')
+    if kind in {'stream', 'error'}:
+        return HtmlResult(render_output(output))
+    result = render_bundle(output.get('data', {}), RICH_RENDERERS if options.rich_tables else DEFAULT_RENDERERS)
+    return result if isinstance(result, TableData) else HtmlResult(result)

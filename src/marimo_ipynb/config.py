@@ -1,0 +1,14 @@
+"""Opt-in rich output settings for development."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class RenderOptions:
+    rich_tables: bool = False
+    table_page_size: int = 20
+
+    def __post_init__(self):
+        if type(self.rich_tables) is not bool:
+            raise ValueError("rich_tables must be a boolean")
+        if type(self.table_page_size) is not int or not 1 <= self.table_page_size <= 100:
+            raise ValueError("table_page_size must be an integer from 1 to 100")

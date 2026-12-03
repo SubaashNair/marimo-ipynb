@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev1 (unreleased)
+
+- Opt-in rich saved tables, typed output values and native/static adapters.
+- Bounded dataresource JSON and rectangular Pandas HTML extraction; safe fallback.
+- Native pagination/search/sorting; no Plotly or download feature.
+
 ## 0.3.0.dev0 (unreleased)
 
 - Extract existing Markdown, code, raster and text rendering into modules.
