@@ -52,3 +52,10 @@ def charge(size):
     budget = _current.get()
     if budget is not None:
         budget.charge(size)
+
+
+def ensure_capacity(size):
+    """Check remaining capacity without charging it twice."""
+    budget = _current.get()
+    if budget is not None and size > budget.remaining:
+        raise ResourceLimitError("aggregate presentation budget exceeded")

@@ -1,6 +1,7 @@
 """Shared local notebook admission boundary."""
 from pathlib import Path
 import json
+import math
 import os
 import stat
 import nbformat
@@ -39,6 +40,13 @@ def unique_object(pairs):
 
 def reject_constant(value):
     raise ValueError("non-finite JSON constant")
+
+
+def finite_float(value):
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("non-finite JSON number")
+    return result
 
 
 def check_nodes(value, limit):
@@ -80,10 +88,17 @@ def load_notebook(path, limits=None):
         raise ResourceLimitError("notebook file size exceeded")
     source = raw.decode("utf-8-sig")
     check_depth(source, limits.json_depth)
-    data = json.loads(source, object_pairs_hook=unique_object, parse_constant=reject_constant)
+    data = json.loads(source, object_pairs_hook=unique_object, parse_constant=reject_constant, parse_float=finite_float)
     check_nodes(data, limits.json_nodes)
-    if not isinstance(data, dict) or data.get("nbformat") != 4 or not isinstance(data.get("cells"), list):
-        raise ValueError("Expected a version 4 notebook with cells")
+    if not isinstance(data, dict) or type(data.get("nbformat")) is not int or data["nbformat"] not in {1, 2, 3, 4}:
+        raise ValueError("Expected a supported notebook version")
+    # Normalize the already parsed object instead of parsing the JSON twice.
+    version = data["nbformat"]
+    if version != 4:
+        data = nbformat.convert(nbformat.from_dict(data), 4)
+        check_nodes(data, limits.json_nodes)
+    if not isinstance(data.get("cells"), list):
+        raise ValueError("Expected notebook cells")
     if len(data["cells"]) > limits.max_cells:
         raise ResourceLimitError("notebook cell count exceeded")
     for cell in data["cells"]:
@@ -96,6 +111,7 @@ def load_notebook(path, limits=None):
             raise ResourceLimitError("outputs per cell exceeded")
         if any(not isinstance(out, dict) or not isinstance(out.get("data", {}), dict) for out in outputs):
             raise ValueError("invalid saved output")
-    notebook = nbformat.reads(source, as_version=4)
+    from nbformat.v4.rwbase import rejoin_lines, strip_transient
+    notebook = strip_transient(rejoin_lines(nbformat.from_dict(data)))
     nbformat.validate(notebook)
     return path, notebook

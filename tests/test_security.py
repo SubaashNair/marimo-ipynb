@@ -86,3 +86,39 @@ def test_markdown_security(tmp_path):
     assert not _allowed_attribute("img","src","https://example.invalid")
     assert not _allowed_attribute("a","href","https://[")
     assert "Unsupported saved output" in render_bundle({"text/plain":{}})
+
+def test_legacy_v3_conversion(tmp_path):
+    path = tmp_path / "legacy.ipynb"
+    old = nbformat.v3.new_notebook(worksheets=[nbformat.v3.new_worksheet(cells=[nbformat.v3.new_text_cell("markdown", source="Legacy marker")])])
+    nbformat.write(old, path)
+    before = path.read_bytes()
+    assert "Legacy marker" in render_html(path)
+    assert path.read_bytes() == before
+
+
+def test_float_overflow(tmp_path):
+    path = tmp_path / "overflow.ipynb"
+    path.write_text('{"nbformat":4,"cells":[],"metadata":{"bad":1e999}}')
+    with pytest.raises(ValueError, match="non-finite JSON number"):
+        load_notebook(path)
+
+
+@pytest.mark.parametrize("renderer", [render_html, read_ipynb])
+def test_repeated_local_images_budget(tmp_path, renderer):
+    from PIL import Image
+    Image.new("RGB", (10, 10)).save(tmp_path / "a.png")
+    path = notebook(tmp_path, [nbformat.v4.new_markdown_cell(" ".join(["![a](a.png)"] * 40))])
+    with pytest.raises(ResourceLimitError, match="aggregate"):
+        renderer(path, options=RenderOptions(limits=ResourceLimits(aggregate_bytes=500)))
+    assert renderer(path)
+
+
+def test_no_follow_nested_directory(tmp_path):
+    from PIL import Image
+    root = tmp_path / "root"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    Image.new("RGB", (1, 1)).save(outside / "a.png")
+    (root / "nested").symlink_to(outside, target_is_directory=True)
+    assert _resolve("nested/a.png", root, {}) is None

@@ -90,4 +90,4 @@ Dev2 compatibility QA supports bounded little-endian Plotly typed arrays (i1/u1/
 
 ## Security and limits (dev3)
 
-`RenderOptions(limits=ResourceLimits(...))` configures notebook bytes, cell count, outputs per cell, JSON depth/node count and aggregate presentation bytes. Exceeding limits raises `ResourceLimitError`. See [threat model](docs/security.md). Version 4 notebooks only; no notebook code execution. The library is not a sandbox.
+`RenderOptions(limits=ResourceLimits(...))` configures notebook bytes, cell count, outputs per cell, JSON depth/node count and aggregate presentation bytes. Exceeding limits raises `ResourceLimitError`. See [threat model](docs/security.md). Notebook versions 1–4 are normalized to version 4; no notebook code execution. The library is not a sandbox.

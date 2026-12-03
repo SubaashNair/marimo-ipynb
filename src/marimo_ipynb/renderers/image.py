@@ -2,6 +2,7 @@ import base64
 import binascii
 import os
 import stat
+from ..limits import ensure_capacity, ResourceLimitError
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -23,6 +24,7 @@ def _image_data(data, mime):
     signatures = {'image/png': b'\x89PNG\r\n\x1a\n', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/webp': b'RIFF'}
     if not data.startswith(signatures[mime]) or (mime == 'image/webp' and data[8:12] != b'WEBP'):
         return None
+    ensure_capacity(4 * ((len(data) + 2) // 3) + len(mime) + 13)
     return f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
 
 
@@ -69,6 +71,11 @@ def _resolve(src, root, attachments):
                     return _image_data(stream.read(_MAX_IMAGE + 1), mime)
             finally:
                 os.close(fd)
-        return _image_data(path.read_bytes(), mime)
+        with path.open('rb') as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                return None
+            return _image_data(stream.read(_MAX_IMAGE + 1), mime)
+    except ResourceLimitError:
+        raise
     except (OSError, ValueError, RuntimeError):
         return None

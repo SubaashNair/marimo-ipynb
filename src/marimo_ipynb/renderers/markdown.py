@@ -4,6 +4,7 @@ from bleach.css_sanitizer import CSSSanitizer
 from markdown_it import MarkdownIt
 from .image import _resolve
 from .code import _code_fence
+from ..limits import ensure_capacity
 
 _TAGS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'em', 's', 'blockquote', 'pre', 'code', 'hr', 'br', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'img']
 
@@ -25,11 +26,16 @@ def _allowed_attribute(tag, name, value):
 
 def _markdown(source, root, attachments):
     md = MarkdownIt('commonmark', {'html': False}).enable(['table', 'strikethrough'])
+    image_bytes = 0
     def image(tokens, idx, options, env):
+        nonlocal image_bytes
         token = tokens[idx]
         alt = html.escape(token.content, quote=True)
         data = _resolve(token.attrGet('src') or '', root, attachments)
-        return f'<img src="{data}" alt="{alt}">' if data else f'<em>[Image unavailable: {alt}]</em>'
+        result = f'<img src="{data}" alt="{alt}">' if data else f'<em>[Image unavailable: {alt}]</em>'
+        image_bytes += len(result.encode('utf-8'))
+        ensure_capacity(image_bytes)
+        return result
     md.renderer.rules['image'] = image
     return bleach.clean(md.render(source), tags=_TAGS, attributes=_allowed_attribute, css_sanitizer=CSSSanitizer(allowed_css_properties=['text-align']), protocols=['http', 'https', 'mailto', 'data'], strip=True)
 

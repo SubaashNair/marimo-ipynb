@@ -59,7 +59,7 @@ def test_unreadable_image(tmp_path, monkeypatch):
         monkeypatch.setattr(os, "supports_dir_fd", {denied_open})
         monkeypatch.setattr(os, "open", denied_open)
     else:
-        monkeypatch.setattr(Path, "read_bytes", denied)
+        monkeypatch.setattr(Path, "open", lambda *args, **kwargs: denied(args[0]))
     assert _resolve("image.png", tmp_path, {}) is None
 
 
