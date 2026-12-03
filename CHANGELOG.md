@@ -1,0 +1,46 @@
+# Changelog
+
+## 0.2.0 (release preparation)
+
+- Adopt MIT licence and SPDX package metadata.
+- Enforce 90% combined statement and branch coverage; remove pytest source path injection.
+- Verify editable imports in isolated Python before tests; add macOS uv compatibility job.
+- Modernize GitHub Actions to Node 24-based versions.
+- Document macOS hidden .pth flag recovery and external-directory usage.
+- Retain RC2 rendering API and behavior.
+
+## 0.2.0rc2 (unreleased)
+
+- Add regression coverage for invalid images, size limits, attachment fallback, file access failures, unsupported notebook extensions and restricted math.
+- Reject malformed non-byte image payloads safely.
+- Include release scripts in compilation and lint checks.
+
+## 0.2.0rc1 (unreleased)
+
+- Add coverage reporting to Python CI jobs.
+- Build and validate wheel and source distribution, including isolated installs of both.
+- Limit automatic push workflows to main; pull requests continue to run quality checks.
+- Document supported features, known limitations, security and contribution process.
+- Temporarily constrain pytest to <10 pending fixture-deprecation compatibility investigation.
+
+## 0.2.0.dev3
+
+- Python 3.10–3.13 Linux quality matrix and Chromium browser checks.
+- Security regression tests and static rendering performance measurement.
+
+## 0.2.0.dev2
+
+- Restricted math rendering, native top-level code fences, strikethrough, table alignment and saved output labels.
+- Correct parser syntax and native dispatch.
+
+## 0.2.0.dev1
+
+- Reproducible synthetic rendering benchmark and 100-cell stress fixture.
+
+## 0.2.0.dev0
+
+- Native marimo layout and Markdown styling.
+
+## 0.1.0
+
+- Initial read-only viewer, relative images, embedded raster attachments and saved output support.

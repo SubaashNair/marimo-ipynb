@@ -1,17 +1,79 @@
-# marimo-ipynb (prototype)
+# marimo-ipynb
 
-Read-only previews of existing Jupyter notebooks inside marimo. No conversion, no execution, no source modifications.
+Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
+
+**Status:** private 0.2.0 release preparation (final CI pending); not yet published to PyPI. Independent project, not an official marimo API.
+
+## Install from a local checkout
 
 ```bash
-python -m pip install -e '.[test]'
-marimo edit examples/viewer.py
+uv venv
+source .venv/bin/activate
+uv pip install -e .
 ```
+
+Install into the same Python environment that launches your marimo notebook. To identify that interpreter, run `import sys; print(sys.executable)` in a marimo cell. If needed, use `uv pip install --python /path/to/python -e /path/to/marimo-ipynb`.
+
+## Usage
 
 ```python
 from marimo_ipynb import read_ipynb
-read_ipynb('Project/Newegg Webscraping Project.ipynb')
+
+read_ipynb("Project/Newegg Webscraping Project.ipynb")
 ```
 
-Paths are relative to the Python working directory; images are resolved relative to the Jupyter notebook. Optional `show_code=False` and `show_outputs=False` hide those sections. The package supports Markdown, local PNG/JPEG/GIF/WebP references, raster attachments, saved raster plots and plain-text outputs. Code is rendered as escaped preformatted text, not syntax highlighted. Raw HTML is disabled; remote images, SVG, interactive widgets and HTML-only outputs are unsupported. Local images are limited to the notebook directory (including symlink resolution) and 10 MiB per image. Use only notebooks and folders you trust; links can still lead to external sites. Not a full sandbox.
+Use `read_ipynb(path, show_code=False, show_outputs=False)` for project instructions without code or saved outputs. Relative notebook paths resolve from the working directory; local Markdown images resolve from the notebook's directory.
 
-Run `python -m pytest -q`. A real marimo installation is required for the integration smoke test and browser preview. Package name and upstream API are provisional; no monkey patching.
+## API
+
+`read_ipynb(path, *, show_code=True, show_outputs=True)` returns a marimo display object. The path accepts a string or pathlib.Path. It does not create editable or executable cells. Raw cells remain visible as text even when code is hidden.
+
+## Compatibility
+
+| Feature | Status |
+|---|---|
+| Headings, paragraphs, nested lists, emphasis, Markdown tables | Supported |
+| Local PNG, JPEG, GIF, WebP and raster attachments | Supported |
+| Top-level fenced code and code cells | Native highlighting for selected languages |
+| Basic standalone display math and simple inline math paragraphs | Restricted subset |
+| Saved stdout, stderr, exceptions, raster plots | Supported |
+| Rich DataFrame, Plotly and widget outputs | Plain-text fallback if available |
+| Raw HTML, SVG, remote images | Not supported |
+
+Images are restricted to the notebook directory, including resolved symlink targets, and 10 MiB per image. The renderer is not a security sandbox. Only preview notebooks and directories you trust. See [SECURITY.md](SECURITY.md).
+
+## Development and testing
+
+```bash
+uv pip install -e ".[test,qa,release]"
+python -m compileall -q src tests examples scripts
+python -m ruff check src tests examples scripts
+python -I -c "from marimo_ipynb import read_ipynb"
+python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing
+python -m playwright install chromium
+python -m pytest tests/browser -v --browser chromium
+python examples/generate_benchmark.py
+marimo edit examples/benchmark_viewer.py
+```
+
+See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). The dev3 baseline passed the local macOS suite and the Linux Python 3.10–3.13 and Chromium CI matrix. RC2 passed six remote CI jobs and achieved 99% combined coverage on Python 3.13. Stable-version checks must be evaluated separately.
+
+## Licence and contribution
+
+Licensed under the [MIT License](LICENSE). The repository remains private; PyPI publication is deferred. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## macOS: editable installation cannot be imported
+
+If installation succeeds but importing fails, confirm the active interpreter with `python -I -c "import marimo_ipynb; print(marimo_ipynb.__file__)"`. Use `python -v -c "import marimo_ipynb" 2>&1 | grep -E 'pth|editable|Error'` to inspect startup. On macOS, Python may skip .pth files carrying hidden filesystem flags. Inspect flags with `find .venv -name '*.pth' -exec ls -lO {} \\;`.
+
+For a trusted local project virtual environment only, the following repaired the reported issue on macOS with Python 3.13.9:
+
+```bash
+chflags -R nohidden .venv
+.venv/bin/python -I -c "import marimo_ipynb; print(marimo_ipynb.__file__)"
+.venv/bin/python -m marimo edit examples/benchmark_viewer.py
+```
+
+Do not apply the flag change to system Python or unrelated directories. This is a manual troubleshooting step, never an automatic library action. If flags recur, try a fresh non-hidden virtual environment or a non-editable install. See [CPython issue #148121](https://github.com/python/cpython/issues/148121). The reason the flags were initially applied was not established.
+
+You may activate the project's environment and navigate to another working directory before launching marimo; notebook and image paths retain their documented resolution rules.

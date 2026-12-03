@@ -1,0 +1,81 @@
+name: Quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[test,qa]"
+      - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
+      - run: python -m compileall -q src tests examples scripts
+      - run: python -m ruff check src tests examples scripts
+      - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coverage-python-${{ matrix.python }}
+          path: coverage.xml
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[test,qa]"
+      - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
+      - run: python -m playwright install --with-deps chromium
+      - run: python examples/generate_benchmark.py
+      - run: python -m pytest tests/browser -v --browser chromium --tracing retain-on-failure --screenshot only-on-failure
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: browser-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: python scripts/check_distribution.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: stable-distributions
+          path: dist/
+  macos-uv:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+      - run: uv python install 3.13
+      - run: uv venv --python 3.13 --managed-python
+      - run: uv pip install --python .venv/bin/python -e ".[test,qa]"
+      - run: .venv/bin/python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
+      - run: .venv/bin/python -I -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coverage-macos-uv
+          path: coverage.xml
