@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "marimo-ipynb"
-version = "0.3.0.dev1"
+version = "0.3.0.dev2"
 description = "Read-only Jupyter notebook previews for marimo"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,7 +16,8 @@ dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6"
 [project.urls]
 Repository = "https://github.com/SubaashNair/marimo-ipynb"
 [project.optional-dependencies]
-test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5"]
+plotly = ["plotly>=6,<7"]
+test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5", "plotly>=6,<7"]
 qa = ["ruff>=0.9", "pytest-playwright>=0.6"]
 release = ["build>=1.2", "twine>=5"]
 [tool.setuptools.packages.find]

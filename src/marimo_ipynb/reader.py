@@ -23,7 +23,7 @@ def render_html(path, *, show_code=True, show_outputs=True, options=None):
             if show_code:
                 parts.append(_pre(cell.source))
             if show_outputs:
-                parts.extend(to_html(resolve_output(out, options)) for out in cell.get('outputs', []))
+                parts.extend(to_html(resolve_output(out, options, native=False)) for out in cell.get('outputs', []))
         elif cell.cell_type == 'raw':
             parts.append(_pre(cell.source))
     return '<div class="marimo-ipynb">' + '\n'.join(parts) + '</div>'

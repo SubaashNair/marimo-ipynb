@@ -2,7 +2,9 @@
 from dataclasses import dataclass
 from typing import Callable
 
-from .models import HtmlResult, TableData
+from .models import HtmlResult, TableData, PlotlyData
+from dataclasses import replace
+from .renderers.plotly import MIME, build_plotly
 from .renderers.table import render_table
 from .renderers.image import _MIMES, _image_data
 from .renderers.text import render_plain, render_stream, render_error
@@ -54,9 +56,15 @@ def render_output(output):
         return render_error(output)
     return render_bundle(output.get('data', {}))
 
-def resolve_output(output, options):
+def resolve_output(output, options, *, native=True):
     kind = output.get('output_type')
     if kind in {'stream', 'error'}:
         return HtmlResult(render_output(output))
-    result = render_bundle(output.get('data', {}), RICH_RENDERERS if options.rich_tables else DEFAULT_RENDERERS)
+    data = output.get('data', {})
+    renderers = RICH_RENDERERS if options.rich_tables else DEFAULT_RENDERERS
+    if native and options.interactive_plotly and MIME in data:
+        chart = build_plotly(data[MIME])
+        if chart is not None:
+            return replace(chart, fallback_html=render_bundle(data, DEFAULT_RENDERERS))
+    result = render_bundle(data, renderers)
     return result if isinstance(result, TableData) else HtmlResult(result)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev2 (unreleased)
+
+- Opt-in native Plotly rendering from strictly restricted saved JSON.
+- Optional Plotly extra, typed PlotlyData, safe static and missing-dependency fallback.
+- Add chart validation and browser legend regression tests.
+
 ## 0.3.0.dev1 (unreleased)
 
 - Opt-in rich saved tables, typed output values and native/static adapters.

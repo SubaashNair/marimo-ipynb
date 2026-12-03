@@ -14,3 +14,9 @@ class TableData:
     columns: tuple[str, ...]
     rows: tuple[tuple[Scalar, ...], ...]
     source: str
+
+
+@dataclass(frozen=True)
+class PlotlyData:
+    figure_json: str
+    fallback_html: str = ""
