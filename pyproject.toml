@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "marimo-ipynb"
-version = "0.2.0"
+version = "0.3.0.dev0"
 description = "Read-only Jupyter notebook previews for marimo"
 readme = "README.md"
 requires-python = ">=3.10"

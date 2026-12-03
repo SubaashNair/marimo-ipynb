@@ -1,0 +1,7 @@
+# Architecture foundation (0.3.0.dev0)
+
+The public read_ipynb API and static render_html helper retain their signatures. The reader orchestrates cell order and visibility; loader owns the existing path and nbformat boundary. Markdown, code fences, raster validation and text rendering live in separate modules. Saved stream/error outputs dispatch by output type; display bundles dispatch through an immutable ordered registry. Both static and native paths use the same registry. Raster priority remains PNG, JPEG, GIF, WebP, then text/plain; a rejected raster falls through. Unknown MIME types never pass through. No notebook code runs.
+
+Renderer contract: MIME tuple plus callable returning HTML string or None (rejected). Internal only; no runtime plugin loading. Unexpected exceptions propagate as before. A typed presentation model and native rich components will be introduced when needed, not prematurely in this behavior-preserving refactor. Existing private helper aliases remain in reader for tests; tests patch image size at its new owning module.
+
+Security and resource limits are unchanged from 0.2.0. Rich tables, Plotly, new limits and diagnostics are explicitly deferred. Stable tag remains untouched. Release gates: existing regression suite, new registry tests, 90% combined coverage, isolated import, Linux/macOS, Chromium and clean distributions. CI evidence required before declaring parity.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev0 (unreleased)
+
+- Extract existing Markdown, code, raster and text rendering into modules.
+- Add ordered internal MIME registry and shared notebook loader.
+- Preserve public API and legacy output priority; no rich table or Plotly support yet.
+
 ## 0.2.0 (release preparation)
 
 - Adopt MIT licence and SPDX package metadata.

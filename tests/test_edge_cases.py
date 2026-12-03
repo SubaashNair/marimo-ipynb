@@ -25,7 +25,7 @@ def test_invalid_image_data(data, mime):
 
 
 def test_image_size_limits(monkeypatch):
-    monkeypatch.setattr("marimo_ipynb.reader._MAX_IMAGE", 8)
+    monkeypatch.setattr("marimo_ipynb.renderers.image._MAX_IMAGE", 8)
     assert _image_data("A" * 20, "image/png") is None
     assert _image_data(b"123456789", "image/png") is None
 
@@ -43,7 +43,7 @@ def test_local_image_rejections(tmp_path, monkeypatch):
     (tmp_path / "image.txt").write_bytes(path.read_bytes())
     for ref in (str(path), "image.png?x=1", "image.png#x", "missing.png", "image.txt", "//example.invalid/image.png"):
         assert _resolve(ref, tmp_path, {}) is None
-    monkeypatch.setattr("marimo_ipynb.reader._MAX_IMAGE", 8)
+    monkeypatch.setattr("marimo_ipynb.renderers.image._MAX_IMAGE", 8)
     assert _resolve("image.png", tmp_path, {}) is None
 
 
