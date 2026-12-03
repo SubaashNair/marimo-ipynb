@@ -4,6 +4,8 @@ import json
 import math
 import os
 import stat
+from time import perf_counter
+from .diagnostics import current
 import nbformat
 from .limits import ResourceLimits, ResourceLimitError
 
@@ -70,6 +72,7 @@ _END = object()
 
 
 def load_notebook(path, limits=None):
+    started = perf_counter()
     limits = limits or ResourceLimits()
     path = Path(path).resolve(strict=True)
     if path.suffix.lower() != '.ipynb':
@@ -83,7 +86,13 @@ def load_notebook(path, limits=None):
             raise ValueError("Expected a regular notebook file")
         if info.st_size > limits.notebook_bytes:
             raise ResourceLimitError("notebook file size exceeded")
-        raw = stream.read(limits.notebook_bytes + 1)
+        chunks = bytearray()
+        while len(chunks) <= limits.notebook_bytes:
+            chunk = stream.read(min(65536, limits.notebook_bytes + 1 - len(chunks)))
+            if not chunk:
+                break
+            chunks.extend(chunk)
+        raw = chunks
     if len(raw) > limits.notebook_bytes:
         raise ResourceLimitError("notebook file size exceeded")
     source = raw.decode("utf-8-sig")
@@ -114,4 +123,8 @@ def load_notebook(path, limits=None):
     from nbformat.v4.rwbase import rejoin_lines, strip_transient
     notebook = strip_transient(rejoin_lines(nbformat.from_dict(data)))
     nbformat.validate(notebook)
+    c = current()
+    if c is not None:
+        c.notebook_bytes = len(raw)
+        c.load_seconds = perf_counter()-started
     return path, notebook

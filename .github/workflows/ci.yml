@@ -98,7 +98,7 @@ jobs:
           name: dependency-audit
           path: audit.json
 
-  performance-baseline:
+  performance-comparison:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -108,8 +108,18 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install -e ".[test,qa]"
-      - run: python scripts/benchmark_rendering.py --output baseline.json
+      - run: |
+          git worktree add --detach /tmp/mip-baseline db4a9f642c444a28f4f76ce60c09ea97c676c842
+          python -m pip install --no-deps -e /tmp/mip-baseline
+          python scripts/benchmark_rendering.py --output baseline.json
+          python -m pip install --no-deps -e .
+          python scripts/benchmark_rendering.py --output optimized.json
+          python scripts/compare_benchmarks.py baseline.json optimized.json > comparison.json
+          cat comparison.json
       - uses: actions/upload-artifact@v6
         with:
-          name: rendering-baseline
-          path: baseline.json
+          name: rendering-comparison
+          path: |
+            baseline.json
+            optimized.json
+            comparison.json

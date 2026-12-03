@@ -4,7 +4,7 @@ import os
 import stat
 from io import BytesIO
 from PIL import Image
-from ..limits import ensure_capacity, ResourceLimitError, current_limits
+from ..limits import ensure_capacity, ResourceLimitError, current_limits, current_cache
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -64,10 +64,19 @@ def _image_data(data, mime):
     signatures = {'image/png': b'\x89PNG\r\n\x1a\n', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/webp': b'RIFF'}
     if not data.startswith(signatures[mime]) or (mime == 'image/webp' and data[8:12] != b'WEBP'):
         return None
+    cache = current_cache()
+    key = cache.key(data,mime) if cache is not None else None
+    cached = cache.get(key) if cache is not None else None
+    if cached is not None:
+        ensure_capacity(len(cached))
+        return cached
     if not _validate_raster(data, mime):
         return None
     ensure_capacity(4 * ((len(data) + 2) // 3) + len(mime) + 13)
-    return f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
+    uri = f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
+    if cache is not None:
+        cache.put(key, uri)
+    return uri
 
 
 def _resolve(src, root, attachments):

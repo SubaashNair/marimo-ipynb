@@ -11,8 +11,11 @@ class RenderOptions:
     interactive_plotly: bool = False
     limits: ResourceLimits = field(default_factory=ResourceLimits)
     presentation: PresentationOptions = field(default_factory=PresentationOptions)
+    cache_images: bool = True
 
     def __post_init__(self):
+        if type(self.cache_images) is not bool:
+            raise ValueError("cache_images must be boolean")
         if not isinstance(self.presentation, PresentationOptions):
             raise ValueError("presentation must be PresentationOptions")
         if not isinstance(self.limits, ResourceLimits):

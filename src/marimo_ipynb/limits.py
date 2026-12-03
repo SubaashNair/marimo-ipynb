@@ -1,5 +1,8 @@
 """Admission and presentation limits. These are not process isolation."""
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, field
+from .cache import RasterCache
+from .diagnostics import current, ResourceUsage, CellDiagnostic, record_hidden_outputs
+from time import perf_counter
 from contextvars import ContextVar
 from contextlib import contextmanager
 
@@ -34,6 +37,7 @@ class ResourceLimits:
 class Budget:
     remaining: int
     limits: ResourceLimits
+    cache: RasterCache = field(default_factory=RasterCache)
 
     def charge(self, size):
         if size > self.remaining:
@@ -45,11 +49,16 @@ _current = ContextVar("marimo_ipynb_budget", default=None)
 
 
 @contextmanager
-def rendering_budget(limits):
-    token = _current.set(Budget(limits.aggregate_bytes, limits))
+def rendering_budget(limits, *, cache_enabled=True):
+    budget = Budget(limits.aggregate_bytes, limits, RasterCache(max_entries=128 if cache_enabled else 0))
+    token = _current.set(budget)
     try:
         yield
     finally:
+        c = current()
+        if c is not None:
+            c.resources = ResourceUsage(c.notebook_bytes, limits.aggregate_bytes-budget.remaining, limits.aggregate_bytes)
+            c.cache = budget.cache.stats()
         _current.reset(token)
 
 
@@ -69,3 +78,25 @@ def ensure_capacity(size):
 def current_limits():
     budget = _current.get()
     return budget.limits if budget is not None else ResourceLimits()
+
+def current_cache():
+    budget = _current.get()
+    return budget.cache if budget is not None and budget.cache.max_entries else None
+
+
+def tracked_cells(cells, show_code, show_outputs):
+    c = current()
+    if c is None:
+        yield from cells
+        return
+    budget = _current.get()
+    for number, cell in enumerate(cells, 1):
+        c.cell, c.output = number, 0
+        started = perf_counter()
+        before = budget.remaining
+        visible = cell.cell_type != "code" or show_code or (show_outputs and bool(cell.get("outputs")))
+        if not show_outputs:
+            record_hidden_outputs(len(cell.get("outputs", [])))
+        yield cell
+        c.cells.append(CellDiagnostic(number,cell.cell_type,"rendered" if visible else "hidden",
+                                      perf_counter()-started,before-budget.remaining))

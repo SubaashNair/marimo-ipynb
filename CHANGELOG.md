@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev5 (unreleased)
+
+- Opt-in immutable diagnostic reports and structured MIME decisions.
+- Bounded incremental notebook reads and per-render raster cache.
+- Paired reproducible dev4/dev5 performance comparisons.
+
 ## 0.3.0.dev4 (unreleased)
 
 - Typed presentation settings and four presets.

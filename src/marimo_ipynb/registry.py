@@ -1,6 +1,8 @@
 """Internal ordered MIME dispatch; one successful representation per output."""
 from dataclasses import dataclass
 from typing import Callable
+from time import perf_counter
+from .diagnostics import DiagnosticCode as Code, current, record_output
 
 from .models import HtmlResult, TableData, PlotlyData
 from dataclasses import replace
@@ -33,7 +35,7 @@ RICH_RENDERERS = (
 )
 
 
-def render_bundle(data, renderers=DEFAULT_RENDERERS):
+def render_bundle(data, renderers=DEFAULT_RENDERERS, *, decision=None):
     """Try registered MIME types in explicit priority order, not JSON order.
 
     None means the representation was rejected; unexpected renderer errors
@@ -44,7 +46,11 @@ def render_bundle(data, renderers=DEFAULT_RENDERERS):
             if mime in data:
                 result = renderer.render(data[mime], mime)
                 if result is not None:
+                    if decision is not None:
+                        decision[0] = mime
                     return result
+                if decision is not None:
+                    decision[1].append(Code.INVALID_IMAGE if mime.startswith('image/') else Code.INVALID_TABLE if mime in {'text/html','application/vnd.dataresource+json'} else Code.UNSUPPORTED_MIME)
     return '<p><em>[Unsupported saved output]</em></p>'
 
 
@@ -57,14 +63,35 @@ def render_output(output):
     return render_bundle(output.get('data', {}))
 
 def resolve_output(output, options, *, native=True):
+    started = perf_counter()
+    diagnostic = current() is not None
     kind = output.get('output_type')
     if kind in {'stream', 'error'}:
-        return HtmlResult(render_output(output))
+        result = HtmlResult(render_output(output))
+        record_output(kind, [], started)
+        return result
     data = output.get('data', {})
     renderers = RICH_RENDERERS if options.rich_tables else DEFAULT_RENDERERS
+    reasons = []
+    decision = [None, reasons] if diagnostic else None
+    if diagnostic:
+        if MIME in data and (not native or not options.interactive_plotly):
+            reasons.append(Code.FEATURE_DISABLED)
+        if not options.rich_tables and any(m in data for m in ('application/vnd.dataresource+json','text/html')):
+            reasons.append(Code.FEATURE_DISABLED)
     if native and options.interactive_plotly and MIME in data:
         chart = build_plotly(data[MIME])
         if chart is not None:
-            return replace(chart, fallback_html=render_bundle(data, DEFAULT_RENDERERS))
-    result = render_bundle(data, renderers)
+            result = replace(chart, fallback_html=render_bundle(data, DEFAULT_RENDERERS))
+            record_output(MIME, [], started)
+            return result
+        if diagnostic:
+            from importlib.util import find_spec
+            # Do not reveal exception messages or arbitrary notebook MIME keys.
+            reasons.append(Code.OPTIONAL_DEPENDENCY_MISSING if find_spec('plotly') is None else Code.INVALID_PLOTLY)
+    result = render_bundle(data, renderers, decision=decision)
+    if diagnostic:
+        if decision[0] is None and not reasons:
+            reasons.append(Code.UNSUPPORTED_MIME)
+        record_output(decision[0], reasons, started)
     return result if isinstance(result, TableData) else HtmlResult(result)

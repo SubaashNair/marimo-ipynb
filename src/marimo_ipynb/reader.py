@@ -1,6 +1,7 @@
 """Read-only notebook rendering; never executes notebook code."""
 from .loader import load_notebook
-from .limits import rendering_budget, charge
+from .limits import rendering_budget, charge, tracked_cells
+from .diagnostics import collect
 from .presentation import PresentationOptions, HeadingIndex, style_images, details, cell_label
 from .config import RenderOptions
 from .registry import resolve_output
@@ -33,12 +34,12 @@ def _account_text(value):
 def render_html(path, *, show_code=True, show_outputs=True, options=None):
     """Produce static HTML from a local notebook, without importing marimo."""
     options = options if options is not None else RenderOptions()
-    with rendering_budget(options.limits):
+    with rendering_budget(options.limits, cache_enabled=options.cache_images):
         path, notebook = load_notebook(path, options.limits)
         if options.presentation != PresentationOptions():
             return _present_html(path, notebook, options, show_code, show_outputs)
         parts = []
-        for cell in notebook.cells:
+        for cell in tracked_cells(notebook.cells, show_code, show_outputs):
             if cell.cell_type == 'markdown':
                 parts.append(_account_text(_markdown(cell.source, path.parent, cell.get('attachments', {}))))
             elif cell.cell_type == 'code':
@@ -56,7 +57,7 @@ def read_ipynb(path, *, show_code=True, show_outputs=True, options=None):
     import marimo as mo
 
     options = options if options is not None else RenderOptions()
-    with rendering_budget(options.limits):
+    with rendering_budget(options.limits, cache_enabled=options.cache_images):
         path, notebook = load_notebook(path, options.limits)
         if options.presentation != PresentationOptions():
             return _present_native(path, notebook, options, show_code, show_outputs, mo)
@@ -65,7 +66,7 @@ def read_ipynb(path, *, show_code=True, show_outputs=True, options=None):
         # Do not interpolate arbitrary notebook metadata into a Markdown fence.
         if language not in {'python', 'r', 'julia', 'sql', 'bash', 'javascript'}:
             language = 'text'
-        for cell in notebook.cells:
+        for cell in tracked_cells(notebook.cells, show_code, show_outputs):
             if cell.cell_type == 'markdown':
                 parts.extend(mo.md(_account_text(part)) for part in _native_parts(cell.source, path.parent, cell.get('attachments', {})))
             elif cell.cell_type == 'code':
@@ -84,7 +85,7 @@ def _present_html(path, notebook, options, show_code, show_outputs):
     p = options.presentation
     index = HeadingIndex()
     parts = []
-    for number, cell in enumerate(notebook.cells, 1):
+    for number, cell in enumerate(tracked_cells(notebook.cells, show_code, show_outputs), 1):
         content = []
         if cell.cell_type == "markdown":
             markup = style_images(_markdown(cell.source, path.parent, cell.get("attachments", {})), p)
@@ -127,7 +128,7 @@ def _present_native(path, notebook, options, show_code, show_outputs, mo):
     language = notebook.metadata.get("language_info", {}).get("name", "python")
     if language not in {"python", "r", "julia", "sql", "bash", "javascript"}:
         language = "text"
-    for number, cell in enumerate(notebook.cells, 1):
+    for number, cell in enumerate(tracked_cells(notebook.cells, show_code, show_outputs), 1):
         parts = []
         if cell.cell_type == "markdown":
             for part in _native_parts(cell.source, path.parent, cell.get("attachments", {}),
@@ -161,3 +162,12 @@ def _present_native(path, notebook, options, show_code, show_outputs, mo):
     if p.show_toc and index.entries:
         cells.insert(0, mo.Html(_account_text(index.toc())))
     return mo.vstack(cells, gap=p.cell_spacing)
+
+def read_ipynb_with_diagnostics(path, *, show_code=True, show_outputs=True, options=None):
+    """Render once and return content plus immutable, content-free diagnostics."""
+    return collect(read_ipynb,path,show_code=show_code,show_outputs=show_outputs,options=options)
+
+
+def render_html_with_diagnostics(path, *, show_code=True, show_outputs=True, options=None):
+    """Static equivalent of read_ipynb_with_diagnostics."""
+    return collect(render_html,path,show_code=show_code,show_outputs=show_outputs,options=options)
