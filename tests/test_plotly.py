@@ -145,3 +145,10 @@ def test_hover_markup_rejected():
     assert p.build_plotly(chart) is not None
     chart["data"][0]["hovertemplate"] = "<br><img src='https://example.invalid'>"
     assert p.build_plotly(chart) is None
+
+
+@pytest.mark.parametrize("kind,extra", [("bar", {"textposition":"auto"}), ("box", {"boxpoints":"outliers", "notched":False, "quartilemethod":"linear"})])
+def test_express_display_options(kind, extra):
+    value = payload(kind)
+    value["data"][0].update(extra)
+    assert p.build_plotly(value) is not None

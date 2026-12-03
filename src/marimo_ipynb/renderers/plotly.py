@@ -114,8 +114,11 @@ def choice(value, allowed):
 
 
 def mapping(value, rules):
-    if not isinstance(value, dict) or any(key not in rules for key in value):
-        raise InvalidFigure("unsupported property")
+    if not isinstance(value, dict):
+        raise InvalidFigure("expected property object")
+    unknown = set(value) - set(rules)
+    if unknown:
+        raise InvalidFigure("unsupported properties: " + ", ".join(sorted(str(k)[:80] for k in unknown)[:10]))
     return {key: rules[key](item) for key, item in value.items()}
 
 
@@ -160,6 +163,12 @@ def trace(value, budget):
         "xaxis": lambda v: choice(v, {"x"}), "yaxis": lambda v: choice(v, {"y"}),
         "alignmentgroup": text, "offsetgroup": text,
     }
+    if kind in {"bar", "box"}:
+        rules["textposition"] = lambda v: choice(v, {"auto", "inside", "outside", "none"})
+    if kind == "box":
+        rules["boxpoints"] = lambda v: v if v is False else choice(v, {"all", "outliers", "suspectedoutliers"})
+        rules["notched"] = boolean
+        rules["quartilemethod"] = lambda v: choice(v, {"linear", "inclusive", "exclusive"})
     if kind in {"bar", "histogram"}:
         rules["marker"] = lambda v: mapping(v, {"color": color, "opacity": number, "pattern": lambda v: mapping(v, {"shape": lambda v: choice(v, {"", "/", "\\", "x", "-", "|", "+", "."})})})
     if kind == "scatter":

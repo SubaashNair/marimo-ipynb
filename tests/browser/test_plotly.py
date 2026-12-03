@@ -41,7 +41,10 @@ def test_plotly_render_and_legend(page, plotly_viewer_url):
 def test_plotly_hover(page, plotly_viewer_url):
     chart = open_chart(page, plotly_viewer_url)
     point = chart.locator(".scatterlayer .trace .point").first
-    point.hover()
+    point.scroll_into_view_if_needed()
+    bounds = point.bounding_box()
+    assert bounds is not None
+    page.mouse.move(bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2)
     expect(chart.locator(".hoverlayer .hovertext").first).to_be_visible()
 
 
