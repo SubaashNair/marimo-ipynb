@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "marimo-ipynb"
-version = "0.2.0"
+version = "0.3.0"
 description = "Read-only Jupyter notebook previews for marimo"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -11,19 +11,20 @@ license = "MIT"
 license-files = ["LICENSE"]
 classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3.10", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13"]
 
-dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6"]
+dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6", "Pillow>=10"]
 
 [project.urls]
 Repository = "https://github.com/SubaashNair/marimo-ipynb"
 [project.optional-dependencies]
-test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5"]
+plotly = ["plotly>=6,<7"]
+test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5", "plotly>=6,<7", "numpy>=1.26", "pandas>=2.1"]
 qa = ["ruff>=0.9", "pytest-playwright>=0.6"]
 release = ["build>=1.2", "twine>=5"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.ruff.lint]
-select = ["E9", "F63", "F7", "F82"]
+select = ["E4", "E7", "E9", "F", "B"]
 
 [tool.coverage.run]
 source = ["marimo_ipynb"]

@@ -2,7 +2,7 @@
 
 Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
 
-**Status:** private 0.2.0 release preparation (final CI pending); not yet published to PyPI. Independent project, not an official marimo API.
+**Status:** private 0.3.0 stable-version candidate accepted in technical and owner testing; release approval pending (not released); not published to PyPI. Independent project, not an official marimo API.
 
 ## Install from a local checkout
 
@@ -26,7 +26,7 @@ Use `read_ipynb(path, show_code=False, show_outputs=False)` for project instruct
 
 ## API
 
-`read_ipynb(path, *, show_code=True, show_outputs=True)` returns a marimo display object. The path accepts a string or pathlib.Path. It does not create editable or executable cells. Raw cells remain visible as text even when code is hidden.
+`read_ipynb(path, *, show_code=True, show_outputs=True, options=None)` returns a marimo display object. The path accepts a string or pathlib.Path. It does not create editable or executable cells. Raw cells remain visible as text even when code is hidden.
 
 ## Compatibility
 
@@ -37,7 +37,8 @@ Use `read_ipynb(path, show_code=False, show_outputs=False)` for project instruct
 | Top-level fenced code and code cells | Native highlighting for selected languages |
 | Basic standalone display math and simple inline math paragraphs | Restricted subset |
 | Saved stdout, stderr, exceptions, raster plots | Supported |
-| Rich DataFrame, Plotly and widget outputs | Plain-text fallback if available |
+| Saved DataFrame and Plotly representations | Opt-in restricted native rendering; otherwise saved fallback |
+| Arbitrary widget outputs | Plain-text fallback if available |
 | Raw HTML, SVG, remote images | Not supported |
 
 Images are restricted to the notebook directory, including resolved symlink targets, and 10 MiB per image. The renderer is not a security sandbox. Only preview notebooks and directories you trust. See [SECURITY.md](SECURITY.md).
@@ -56,7 +57,7 @@ python examples/generate_benchmark.py
 marimo edit examples/benchmark_viewer.py
 ```
 
-See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). The dev3 baseline passed the local macOS suite and the Linux Python 3.10–3.13 and Chromium CI matrix. RC2 passed six remote CI jobs and achieved 99% combined coverage on Python 3.13. Stable-version checks must be evaluated separately.
+See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). Dev5 passed 246 distinct tests, nine CI jobs and 96.29% combined coverage. RC1 passed all 12 CI jobs on rerun, with 266 distinct cases. The first legend test failure remains an intermittent reliability concern. Stable candidate passed 13 CI jobs, 266 distinct cases and ten independent legend sessions; owner programmatic and visual acceptance passed. See release checklist for the validated commit and pending final documentation checks.
 
 ## Licence and contribution
 
@@ -77,3 +78,37 @@ chflags -R nohidden .venv
 Do not apply the flag change to system Python or unrelated directories. This is a manual troubleshooting step, never an automatic library action. If flags recur, try a fresh non-hidden virtual environment or a non-editable install. See [CPython issue #148121](https://github.com/python/cpython/issues/148121). The reason the flags were initially applied was not established.
 
 You may activate the project's environment and navigate to another working directory before launching marimo; notebook and image paths retain their documented resolution rules.
+
+## Experimental rich saved tables (0.3.0.dev1)
+
+Opt in with `from marimo_ipynb import RenderOptions` and `read_ipynb(path, options=RenderOptions(rich_tables=True, table_page_size=20))`. Default behavior remains unchanged. Supports rectangular Pandas HTML snapshots and dataresource JSON schema/records. HTML values stay textual; structured scalar types are preserved except integers outside JavaScript safe range, which become strings. Index and duplicate HTML headers get unique labels. MultiIndex spans, arbitrary HTML, markup-bearing cell text, styled output and malformed or oversized tables fall back to saved raster/plain text. No original dataset recovery. Native table search, sorting and pagination are delegated to Marimo; downloads disabled initially. Plotly has a separate opt-in setting. Run `python -m marimo edit examples/rich_table_viewer.py` for the synthetic fixture.
+
+## Experimental saved Plotly charts (0.3.0.dev2)
+
+Install the optional extra from this checkout with `uv pip install -e ".[plotly]"`. Enable with `RenderOptions(interactive_plotly=True)`. Supports a restricted subset of scatter (lines/markers), bar, histogram, box and heatmap JSON. Only allowlisted properties are reconstructed; default templates are discarded. Unsupported properties, unsupported binary dtypes, maps, animations and external resources fall back to saved raster/text. Static HTML always uses legacy fallbacks. No notebook code is executed. Limits: 50 traces, 100,000 scalar array entries (including coordinates), 5 MiB normalized JSON. This is experimental, not an audited sandbox. Run `python -m marimo edit examples/plotly_viewer.py`.
+
+Dev2 compatibility QA supports bounded little-endian Plotly typed arrays (i1/u1/i2/u2/i4/u4/f4/f8), one-dimensional coordinates and two-dimensional heatmaps, with strict Base64 and shape validation. Common Express axis, legend and hover formatting fields are allowlisted; only `<br>` and empty `<extra></extra>` tags are permitted in hover templates. More complex figures may still fall back.
+
+## Security and limits (dev3)
+
+`RenderOptions(limits=ResourceLimits(...))` configures notebook bytes, cell count, outputs per cell, JSON depth/node count and aggregate presentation bytes. Exceeding limits raises `ResourceLimitError`. See [threat model](docs/security.md). Notebook versions 1–4 are normalized to version 4; no notebook code execution. The library is not a sandbox.
+
+Raster admission also enforces `image_max_dimension=8192`, `image_max_pixels=25_000_000`, `image_max_frames=100`, and `image_max_total_pixels=50_000_000` through `ResourceLimits`. Pillow is now a runtime dependency for restricted-format image probing. Oversized or unrecognized raster representations fall back to text or an unavailable-image marker. This is not full image verification or sandboxing.
+
+## Presentation options (dev4)
+
+Use `RenderOptions(presentation=PresentationOptions.preset("teaching"))` with `PresentationOptions` imported from `marimo_ipynb`. Presets: default, teaching, compact, report. Configure image width (percent or px), alignment, collapse_code, collapse_outputs, show_toc, show_cell_numbers, cell_spacing (0–8) and enhanced_math. Native rendering uses Marimo accordions and safe math; static HTML uses details/summary and retains TeX as text (no remote math scripts). Heading links use unique per-render identifiers; heading navigation depends on host browser/Marimo handling. Defaults preserve legacy rendering. Static presentation charges each serialized fragment, wrapper and separator once; resource limits remain enforced. Run `python -m marimo edit examples/presentation_viewer.py`.
+
+Native Marimo mathematics may load the host frontend's MathJax CDN asset (observed in CI). The library does not guarantee offline native rendering. Static HTML does not add a remote mathematics engine. See [security notes](docs/security.md).
+
+## Diagnostics (dev5)
+
+`read_ipynb_with_diagnostics(path, options=...)` returns a RenderResult with `.content` and `.diagnostics`; `render_html_with_diagnostics` is the static equivalent. Diagnostics include per-cell and saved-output decisions, coarse structured rejection codes, wall-clock timings, admitted bytes and charged presentation bytes, and cache statistics. `diagnostics.to_records()` returns output records without notebook text, arbitrary MIME strings or paths. Admission and resource errors still raise. Timings are Python rendering time, not browser paint time. Raster cache is per render (128 entries, 16 MiB estimated retained URI/key bytes), content-addressed after bounded decoding, and can be disabled with `RenderOptions(cache_images=False)`. Every occurrence is charged and local files are reopened with existing filesystem checks. The cache does not persist across calls. See `scripts/benchmark_rendering.py` and `scripts/compare_benchmarks.py` for paired CI measurements; no universal latency guarantee.
+
+For cache and diagnostics isolation run `python scripts/benchmark_isolation.py --output isolation.json --profile medium-profile.txt --repeats 9`. Includes seeded 768x768 PNG payloads, repeated animated GIFs, rotated benchmark order, and Python cProfile output for the mixed workload. These measurements are not browser latency or statistical significance tests. The ordinary renderer avoids output-level timer calls when diagnostics are disabled.
+
+## Release candidate reference
+
+See [public API](docs/api.md), [performance evidence](docs/performance.md), [security boundaries](docs/security.md), and [0.3.0 release checklist](docs/release-checklist.md). Python 3.10–3.13 and Marimo 0.26.0 are the tested target; Windows Python 3.10 and 3.13 passed RC1 validation. The dependency declaration remains unchanged to avoid an unverified minimum-version claim. Other Marimo versions are not guaranteed. No publication or merge is authorized.
+
+Before release, follow [owner acceptance testing](docs/owner-uat.md). Stable-version metadata does not mean the package has been released.

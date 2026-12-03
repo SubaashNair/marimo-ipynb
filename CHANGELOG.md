@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.3.0 (unreleased; approval pending)
+
+- Consolidate rich saved tables and Plotly, presentation presets, bounded admission, raster caching and diagnostics from development milestones below.
+- Retain frozen RC1 public API and legacy notebook normalization.
+- Add repeated browser reliability gate and local owner acceptance procedure. Validated candidate: 13 CI jobs, 266 distinct tests, 10 independent legend sessions, owner UAT 8/8 renders and 10/10 visual checks. See docs/release-checklist.md and docs/performance.md.
+- Harden CI after acceptance: Plotly legend test re-applies a toggle lost to a chart re-render, actions pinned to commit SHAs, pip caching, broader ruff rules. Revalidated at 7b27d11 (13 CI jobs, 2054 executions).
+- Known limitations: restricted MIME support, large raster latency, host MathJax network requests, Windows path-based filesystem checks, intermittent legend interaction observed in RC1. No sandbox guarantee.
+
+
+## 0.3.0rc1 (unreleased)
+
+- Freeze public interfaces and add API contract and historical notebook tests.
+- Add representative saved Pandas/Plotly notebook fixtures and Windows CI.
+- Expand clean distribution checks to diagnostic APIs and optional Plotly extra.
+- Document verified performance evidence, threat boundaries and release checklist.
+
+## 0.3.0.dev5 (unreleased)
+
+- Opt-in immutable diagnostic reports and structured MIME decisions.
+- Bounded incremental notebook reads and per-render raster cache.
+- Paired reproducible dev4/dev5 performance comparisons.
+
+## 0.3.0.dev4 (unreleased)
+
+- Typed presentation settings and four presets.
+- Optional image sizing/alignment, collapsible code/output, cell labels, spacing, heading index and safe multi-span math.
+- Static and native presentation regression tests.
+
+## 0.3.0.dev3 (unreleased)
+
+- Configurable notebook admission and cumulative presentation limits.
+- Strict JSON validation, bounded local image reads and stronger Markdown attributes.
+- Security regression tests and dependency audit CI job.
+
+## 0.3.0.dev2 (unreleased)
+
+- Opt-in native Plotly rendering from strictly restricted saved JSON.
+- Optional Plotly extra, typed PlotlyData, safe static and missing-dependency fallback.
+- Add chart validation and browser legend regression tests.
+
+## 0.3.0.dev1 (unreleased)
+
+- Opt-in rich saved tables, typed output values and native/static adapters.
+- Bounded dataresource JSON and rectangular Pandas HTML extraction; safe fallback.
+- Native pagination/search/sorting; no Plotly or download feature.
+
+## 0.3.0.dev0 (unreleased)
+
+- Extract existing Markdown, code, raster and text rendering into modules.
+- Add ordered internal MIME registry and shared notebook loader.
+- Preserve public API and legacy output priority; no rich table or Plotly support yet.
+
 ## 0.2.0 (release preparation)
 
 - Adopt MIT licence and SPDX package metadata.
