@@ -62,3 +62,8 @@ def rich_viewer_url(tmp_path_factory):
 @pytest.fixture(scope="session")
 def plotly_viewer_url(tmp_path_factory):
     yield from serve_viewer(tmp_path_factory, "examples/plotly_viewer.py")
+
+
+@pytest.fixture(scope="session")
+def presentation_viewer_url(tmp_path_factory):
+    yield from serve_viewer(tmp_path_factory, "examples/presentation_viewer.py")

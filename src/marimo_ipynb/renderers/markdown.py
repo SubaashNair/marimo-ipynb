@@ -5,6 +5,7 @@ from markdown_it import MarkdownIt
 from .image import _resolve
 from .code import _code_fence
 from ..limits import ensure_capacity
+from ..presentation import safe_inline_paragraph
 
 _TAGS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'em', 's', 'blockquote', 'pre', 'code', 'hr', 'br', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'img']
 
@@ -48,7 +49,7 @@ def _native_markdown(source, root, attachments):
     return _markdown(source, root, attachments)
 
 
-def _native_parts(source, root, attachments):
+def _native_parts(source, root, attachments, *, enhanced_math=False):
     """Preserve top-level fences and standalone math; sanitize other blocks.
 
     Never forward arbitrary raw Markdown to mo.md. Inline math is inserted
@@ -71,6 +72,8 @@ def _native_parts(source, root, attachments):
                 language = 'text'
             native = _code_fence(token.content.rstrip('\n'), language)
         elif block.startswith('$$') and block.endswith('$$') and len(block) > 4 and _safe_math(block[2:-2]):
+            native = block
+        elif enhanced_math and safe_inline_paragraph(block, _safe_math):
             native = block
         elif re.fullmatch(r"[^$\n<>!\x60\[\]*_&\\]*\$[^$\n]+\$[^$\n<>!\x60\[\]*_&\\]*", block):
             expression = block.split('$')[1]

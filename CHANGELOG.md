@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev4 (unreleased)
+
+- Typed presentation settings and four presets.
+- Optional image sizing/alignment, collapsible code/output, cell labels, spacing, heading index and safe multi-span math.
+- Static and native presentation regression tests.
+
 ## 0.3.0.dev3 (unreleased)
 
 - Configurable notebook admission and cumulative presentation limits.

@@ -1,6 +1,7 @@
 """Read-only notebook rendering; never executes notebook code."""
 from .loader import load_notebook
 from .limits import rendering_budget, charge
+from .presentation import PresentationOptions, HeadingIndex, style_images, details, cell_label
 from .config import RenderOptions
 from .registry import resolve_output
 from .adapters.html import to_html
@@ -34,6 +35,8 @@ def render_html(path, *, show_code=True, show_outputs=True, options=None):
     options = options if options is not None else RenderOptions()
     with rendering_budget(options.limits):
         path, notebook = load_notebook(path, options.limits)
+        if options.presentation != PresentationOptions():
+            return _present_html(path, notebook, options, show_code, show_outputs)
         parts = []
         for cell in notebook.cells:
             if cell.cell_type == 'markdown':
@@ -55,6 +58,8 @@ def read_ipynb(path, *, show_code=True, show_outputs=True, options=None):
     options = options if options is not None else RenderOptions()
     with rendering_budget(options.limits):
         path, notebook = load_notebook(path, options.limits)
+        if options.presentation != PresentationOptions():
+            return _present_native(path, notebook, options, show_code, show_outputs, mo)
         parts = []
         language = notebook.metadata.get('language_info', {}).get('name', 'python')
         # Do not interpolate arbitrary notebook metadata into a Markdown fence.
@@ -73,3 +78,79 @@ def read_ipynb(path, *, show_code=True, show_outputs=True, options=None):
                 parts.append(mo.md(_account_text(_code_fence(cell.source, 'text'))))
         return mo.vstack(parts, gap=1)
 
+
+
+def _present_html(path, notebook, options, show_code, show_outputs):
+    p = options.presentation
+    index = HeadingIndex()
+    parts = []
+    for number, cell in enumerate(notebook.cells, 1):
+        content = []
+        if cell.cell_type == "markdown":
+            markup = style_images(_markdown(cell.source, path.parent, cell.get("attachments", {})), p)
+            content.append(index.add(markup) if p.show_toc else markup)
+        elif cell.cell_type == "raw":
+            content.append(_pre(cell.source))
+        elif cell.cell_type == "code":
+            if show_code:
+                code = _pre(cell.source)
+                content.append(details("Code", code) if p.collapse_code else code)
+            if show_outputs:
+                outputs = []
+                for output in cell.get("outputs", []):
+                    markup = style_images(to_html(resolve_output(output, options, native=False)), p)
+                    outputs.append(_account_text(markup))
+                if outputs:
+                    markup = "\n".join(outputs)
+                    content.append(details("Saved outputs", markup) if p.collapse_outputs else markup)
+        if content:
+            label = cell_label(number) if p.show_cell_numbers else ""
+            # Charge the whole section; output markup already charged above, conservatively twice.
+            parts.append(_account_text('<section style="margin-bottom:' + str(p.cell_spacing*8) +
+                                       'px">' + label + "\n".join(content) + '</section>'))
+    if p.show_toc:
+        parts.insert(0, _account_text(index.toc()))
+    return '<div class="marimo-ipynb">' + "\n".join(parts) + '</div>'
+
+
+def _present_native(path, notebook, options, show_code, show_outputs, mo):
+    p = options.presentation
+    index = HeadingIndex()
+    cells = []
+    language = notebook.metadata.get("language_info", {}).get("name", "python")
+    if language not in {"python", "r", "julia", "sql", "bash", "javascript"}:
+        language = "text"
+    for number, cell in enumerate(notebook.cells, 1):
+        parts = []
+        if cell.cell_type == "markdown":
+            for part in _native_parts(cell.source, path.parent, cell.get("attachments", {}),
+                                      enhanced_math=p.enhanced_math):
+                # Only transform sanitized HTML segments, not native code/math.
+                if part.startswith("<"):
+                    part = style_images(part, p)
+                    if p.show_toc:
+                        part = index.add(part)
+                parts.append(mo.md(_account_text(part)))
+        elif cell.cell_type == "raw":
+            parts.append(mo.md(_account_text(_code_fence(cell.source, "text"))))
+        elif cell.cell_type == "code":
+            if show_code:
+                code = mo.md(_account_text(_code_fence(cell.source, language)))
+                parts.append(mo.accordion({"Code": code}) if p.collapse_code else code)
+            if show_outputs:
+                outputs = []
+                for output in cell.get("outputs", []):
+                    result = resolve_output(output, options)
+                    if isinstance(result, HtmlResult):
+                        result = HtmlResult(style_images(result.html, p))
+                    outputs.append(to_marimo(_account(result), mo, options))
+                if outputs:
+                    parts.append(mo.accordion({"Saved outputs": mo.vstack(outputs, gap=p.cell_spacing)})
+                                 if p.collapse_outputs else mo.vstack(outputs, gap=p.cell_spacing))
+        if parts:
+            if p.show_cell_numbers:
+                parts.insert(0, mo.md(_account_text(cell_label(number))))
+            cells.append(mo.vstack(parts, gap=p.cell_spacing))
+    if p.show_toc and index.entries:
+        cells.insert(0, mo.Html(_account_text(index.toc())))
+    return mo.vstack(cells, gap=p.cell_spacing)

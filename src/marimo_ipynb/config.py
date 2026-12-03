@@ -1,6 +1,7 @@
 """Opt-in rich output settings for development."""
 from dataclasses import dataclass, field
 from .limits import ResourceLimits
+from .presentation import PresentationOptions
 
 
 @dataclass(frozen=True)
@@ -9,8 +10,11 @@ class RenderOptions:
     table_page_size: int = 20
     interactive_plotly: bool = False
     limits: ResourceLimits = field(default_factory=ResourceLimits)
+    presentation: PresentationOptions = field(default_factory=PresentationOptions)
 
     def __post_init__(self):
+        if not isinstance(self.presentation, PresentationOptions):
+            raise ValueError("presentation must be PresentationOptions")
         if not isinstance(self.limits, ResourceLimits):
             raise ValueError("limits must be ResourceLimits")
         if type(self.interactive_plotly) is not bool:
