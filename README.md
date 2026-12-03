@@ -2,7 +2,7 @@
 
 Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
 
-**Status:** private release candidate 0.2.0rc1; not yet published to PyPI. Independent project, not an official marimo API.
+**Status:** private release candidate 0.2.0rc2; not yet published to PyPI. Independent project, not an official marimo API.
 
 ## Install from a local checkout
 

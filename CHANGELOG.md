@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0rc2 (unreleased)
+
+- Add regression coverage for invalid images, size limits, attachment fallback, file access failures, unsupported notebook extensions and restricted math.
+- Reject malformed non-byte image payloads safely.
+- Include release scripts in compilation and lint checks.
+
 ## 0.2.0rc1 (unreleased)
 
 - Add coverage reporting to Python CI jobs.

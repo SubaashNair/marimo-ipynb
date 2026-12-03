@@ -23,7 +23,7 @@ def _image_data(data, mime):
             if len(data) > 2 * _MAX_IMAGE:
                 return None
             data = base64.b64decode(data, validate=True)
-        if len(data) > _MAX_IMAGE:
+        if not isinstance(data, bytes) or len(data) > _MAX_IMAGE:
             return None
     except (ValueError, TypeError, binascii.Error):
         return None
