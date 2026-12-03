@@ -152,3 +152,20 @@ def test_express_display_options(kind, extra):
     value = payload(kind)
     value["data"][0].update(extra)
     assert p.build_plotly(value) is not None
+
+
+def test_box_coordinate_origins_preserved():
+    value = payload("box")
+    value["data"][0].update(x0="Group A", y0=0)
+    result = p.build_plotly(value)
+    assert result is not None
+    trace = json.loads(result.figure_json)["data"][0]
+    assert trace["x0"] == "Group A"
+    assert trace["y0"] == 0
+
+
+@pytest.mark.parametrize("value", ["<img src='https://example.invalid'>", {"url":"https://example.invalid"}, [1,2], float("inf"), True])
+def test_box_unsafe_coordinate_origin(value):
+    chart = payload("box")
+    chart["data"][0]["x0"] = value
+    assert p.build_plotly(chart) is None

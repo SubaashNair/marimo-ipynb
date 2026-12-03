@@ -166,6 +166,8 @@ def trace(value, budget):
     if kind in {"bar", "box"}:
         rules["textposition"] = lambda v: choice(v, {"auto", "inside", "outside", "none"})
     if kind == "box":
+        rules["x0"] = scalar
+        rules["y0"] = scalar
         rules["boxpoints"] = lambda v: v if v is False else choice(v, {"all", "outliers", "suspectedoutliers"})
         rules["notched"] = boolean
         rules["quartilemethod"] = lambda v: choice(v, {"linear", "inclusive", "exclusive"})
