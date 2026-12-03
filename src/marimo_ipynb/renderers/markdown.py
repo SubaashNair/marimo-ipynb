@@ -7,6 +7,22 @@ from .code import _code_fence
 
 _TAGS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'em', 's', 'blockquote', 'pre', 'code', 'hr', 'br', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'img']
 
+def _allowed_attribute(tag, name, value):
+    if tag == "a":
+        if name == "title":
+            return True
+        if name == "href":
+            from urllib.parse import urlsplit
+            try:
+                return urlsplit(value).scheme.lower() in {"", "http", "https", "mailto"}
+            except ValueError:
+                return False
+        return False
+    if tag == "img":
+        return name == "alt" or (name == "src" and value.startswith(("data:image/png;base64,", "data:image/jpeg;base64,", "data:image/gif;base64,", "data:image/webp;base64,")))
+    return name in {"code": ["class"], "ol": ["start"], "th": ["style"], "td": ["style"]}.get(tag, [])
+
+
 def _markdown(source, root, attachments):
     md = MarkdownIt('commonmark', {'html': False}).enable(['table', 'strikethrough'])
     def image(tokens, idx, options, env):
@@ -15,7 +31,7 @@ def _markdown(source, root, attachments):
         data = _resolve(token.attrGet('src') or '', root, attachments)
         return f'<img src="{data}" alt="{alt}">' if data else f'<em>[Image unavailable: {alt}]</em>'
     md.renderer.rules['image'] = image
-    return bleach.clean(md.render(source), tags=_TAGS, attributes={'a': ['href', 'title'], 'img': ['src', 'alt'], 'code': ['class'], 'ol': ['start'], 'th': ['style'], 'td': ['style']}, css_sanitizer=CSSSanitizer(allowed_css_properties=['text-align']), protocols=['http', 'https', 'mailto', 'data'], strip=True)
+    return bleach.clean(md.render(source), tags=_TAGS, attributes=_allowed_attribute, css_sanitizer=CSSSanitizer(allowed_css_properties=['text-align']), protocols=['http', 'https', 'mailto', 'data'], strip=True)
 
 def _native_markdown(source, root, attachments):
     """Use sanitized HTML inside the native Markdown styling context.

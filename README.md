@@ -87,3 +87,7 @@ Opt in with `from marimo_ipynb import RenderOptions` and `read_ipynb(path, optio
 Install the optional extra from this checkout with `uv pip install -e ".[plotly]"`. Enable with `RenderOptions(interactive_plotly=True)`. Supports a restricted subset of scatter (lines/markers), bar, histogram, box and heatmap JSON. Only allowlisted properties are reconstructed; default templates are discarded. Unsupported properties, unsupported binary dtypes, maps, animations and external resources fall back to saved raster/text. Static HTML always uses legacy fallbacks. No notebook code is executed. Limits: 50 traces, 100,000 scalar array entries (including coordinates), 5 MiB normalized JSON. This is experimental, not an audited sandbox. Run `python -m marimo edit examples/plotly_viewer.py`.
 
 Dev2 compatibility QA supports bounded little-endian Plotly typed arrays (i1/u1/i2/u2/i4/u4/f4/f8), one-dimensional coordinates and two-dimensional heatmaps, with strict Base64 and shape validation. Common Express axis, legend and hover formatting fields are allowlisted; only `<br>` and empty `<extra></extra>` tags are permitted in hover templates. More complex figures may still fall back.
+
+## Security and limits (dev3)
+
+`RenderOptions(limits=ResourceLimits(...))` configures notebook bytes, cell count, outputs per cell, JSON depth/node count and aggregate presentation bytes. Exceeding limits raises `ResourceLimitError`. See [threat model](docs/security.md). Version 4 notebooks only; no notebook code execution. The library is not a sandbox.

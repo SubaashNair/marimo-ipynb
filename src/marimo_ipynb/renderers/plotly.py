@@ -211,7 +211,15 @@ def validate(payload):
         "autosize": boolean, "dragmode": lambda v: choice(v, {"zoom", "pan", "select", "lasso"}),
         "legend": lambda v: mapping(v, {"title": title, "tracegroupgap": number}),
         "margin": lambda v: mapping(v, {"l": number, "r": number, "t": number, "b": number, "pad": number})})
-    encoded = json.dumps({"data": traces, "layout": layout}, ensure_ascii=True, allow_nan=False)
+    # Bound serialized output incrementally before joining it.
+    chunks = []
+    size = 0
+    for chunk in json.JSONEncoder(ensure_ascii=True, allow_nan=False).iterencode({"data": traces, "layout": layout}):
+        size += len(chunk)
+        if size > MAX_BYTES:
+            raise InvalidFigure("figure exceeds byte budget")
+        chunks.append(chunk)
+    encoded = ''.join(chunks)
     if len(encoded) > MAX_BYTES:
         raise InvalidFigure("figure exceeds byte budget")
     return encoded

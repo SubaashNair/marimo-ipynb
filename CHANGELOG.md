@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0.dev3 (unreleased)
+
+- Configurable notebook admission and cumulative presentation limits.
+- Strict JSON validation, bounded local image reads and stronger Markdown attributes.
+- Security regression tests and dependency audit CI job.
+
 ## 0.3.0.dev2 (unreleased)
 
 - Opt-in native Plotly rendering from strictly restricted saved JSON.

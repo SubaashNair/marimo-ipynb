@@ -13,4 +13,4 @@ def render_error(output):
 
 
 def render_plain(payload, mime):
-    return _pre(payload)
+    return _pre(payload) if isinstance(payload, str) else None

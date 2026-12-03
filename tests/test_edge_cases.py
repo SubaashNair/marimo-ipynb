@@ -51,7 +51,15 @@ def test_unreadable_image(tmp_path, monkeypatch):
     (tmp_path / "image.png").write_bytes(base64.b64decode(PNG))
     def denied(self):
         raise PermissionError("synthetic read failure")
-    monkeypatch.setattr(Path, "read_bytes", denied)
+    import os
+    if os.open in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW"):
+        def denied_open(*args, **kwargs):
+            raise PermissionError("synthetic read failure")
+        # Keep capability detection working after patching the function.
+        monkeypatch.setattr(os, "supports_dir_fd", {denied_open})
+        monkeypatch.setattr(os, "open", denied_open)
+    else:
+        monkeypatch.setattr(Path, "read_bytes", denied)
     assert _resolve("image.png", tmp_path, {}) is None
 
 

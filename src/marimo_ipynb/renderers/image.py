@@ -1,5 +1,7 @@
 import base64
 import binascii
+import os
+import stat
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -11,7 +13,7 @@ def _image_data(data, mime):
         return None
     try:
         if isinstance(data, str):
-            if len(data) > 2 * _MAX_IMAGE:
+            if len(data) > 4 * ((_MAX_IMAGE + 2) // 3):
                 return None
             data = base64.b64decode(data, validate=True)
         if not isinstance(data, bytes) or len(data) > _MAX_IMAGE:
@@ -27,6 +29,8 @@ def _image_data(data, mime):
 def _resolve(src, root, attachments):
     if src.startswith('attachment:'):
         bundle = attachments.get(unquote(src[len('attachment:'):]), {})
+        if not isinstance(bundle, dict):
+            return None
         for mime in _MIMES.values():
             if mime in bundle:
                 result = _image_data(bundle[mime], mime)
@@ -38,12 +42,33 @@ def _resolve(src, root, attachments):
         if url.scheme or url.netloc or url.query or url.fragment:
             return None
         relative = Path(unquote(url.path))
-        if relative.is_absolute():
+        if relative.is_absolute() or '..' in relative.parts:
             return None
         path = (root / relative).resolve()
         if not path.is_relative_to(root) or not path.is_file() or path.stat().st_size > _MAX_IMAGE:
             return None
         mime = _MIMES.get(path.suffix.lower())
-        return _image_data(path.read_bytes(), mime) if mime else None
+        if not mime:
+            return None
+        # Open resolved components without following symlinks where supported.
+        # The original path may be a symlink within root; its resolved target
+        # is opened relative to a directory descriptor instead.
+        if os.open in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW"):
+            flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
+            fd = os.open(root, flags | os.O_DIRECTORY)
+            try:
+                parts = path.relative_to(root).parts
+                for component in parts[:-1]:
+                    child = os.open(component, flags | os.O_DIRECTORY, dir_fd=fd)
+                    os.close(fd)
+                    fd = child
+                file_fd = os.open(parts[-1], flags, dir_fd=fd)
+                with os.fdopen(file_fd, "rb") as stream:
+                    if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                        return None
+                    return _image_data(stream.read(_MAX_IMAGE + 1), mime)
+            finally:
+                os.close(fd)
+        return _image_data(path.read_bytes(), mime)
     except (OSError, ValueError, RuntimeError):
         return None
