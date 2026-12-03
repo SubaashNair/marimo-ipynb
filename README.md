@@ -97,3 +97,5 @@ Raster admission also enforces `image_max_dimension=8192`, `image_max_pixels=25_
 ## Presentation options (dev4)
 
 Use `RenderOptions(presentation=PresentationOptions.preset("teaching"))` with `PresentationOptions` imported from `marimo_ipynb`. Presets: default, teaching, compact, report. Configure image width (percent or px), alignment, collapse_code, collapse_outputs, show_toc, show_cell_numbers, cell_spacing (0–8) and enhanced_math. Native rendering uses Marimo accordions and safe math; static HTML uses details/summary and retains TeX as text (no remote math scripts). Heading links use unique per-render identifiers; heading navigation depends on host browser/Marimo handling. Defaults preserve legacy rendering. Static presentation charges each serialized fragment, wrapper and separator once; resource limits remain enforced. Run `python -m marimo edit examples/presentation_viewer.py`.
+
+Native Marimo mathematics may load the host frontend's MathJax CDN asset (observed in CI). The library does not guarantee offline native rendering. Static HTML does not add a remote mathematics engine. See [security notes](docs/security.md).

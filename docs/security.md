@@ -13,3 +13,7 @@ HTML: no raw saved output HTML except restricted text-only table extraction; Mar
 Audit: CI scans the resolved Python runtime plus optional Plotly dependencies using pip-audit. Findings or service failures fail the audit job; no automatic ignores. It does not audit frontend bundles or OS libraries. Review results before acceptance. Do not claim vulnerability-free status.
 
 Unsupported threats: hostile concurrent filesystem modification beyond documented protections, resource exhaustion beyond admission/presentation bounds, malicious installed dependencies, browser vulnerabilities, arbitrary untrusted Python execution by the host, and confidential data accidentally included in the notebook itself.
+
+### Native mathematics (dev4)
+
+Marimo's frontend may request its own pinned MathJax script from jsDelivr when native math is rendered. This was observed in Chromium CI. Native math is therefore not guaranteed offline. The presentation regression monitors all external HTTP(S) requests and permits only the exact observed host asset URL; this is a test expectation, not a runtime firewall or endorsement of CDN integrity. Notebook-selected resource URLs remain prohibited in rendered images and math commands. For strict offline use, enforce network restrictions at the host/browser level; static HTML uses text for equations and does not add MathJax scripts. Frontend assets are outside the Python dependency audit.

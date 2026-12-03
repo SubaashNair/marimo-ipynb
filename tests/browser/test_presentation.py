@@ -58,11 +58,14 @@ def test_presentation(page,presentation_viewer_url,width,scheme):
     assert abs(dimensions["width"] / dimensions["parent"] - 0.75) < 0.04, dimensions
     assert abs(dimensions["left"]-dimensions["right"]) < 2, dimensions
     assert dimensions["max"] == "100%"
-    link = page.get_by_role("link",name="Second section",exact=True)
+    link = page.get_by_role("navigation",name="Notebook contents").get_by_role("link",name="Second section",exact=True)
     anchor = link.get_attribute("href")
     assert anchor.startswith("#mip-")
     target = page.locator(anchor)
     expect(target).not_to_be_in_viewport()
     link.click()
     expect(target).to_be_in_viewport(timeout=10000)
-    assert not external
+    # Native math may load the host frontend's pinned MathJax asset.
+    # Never permit arbitrary CDN paths or notebook-selected resources.
+    allowed_host_assets = {"https://cdn.jsdelivr.net/npm/mathjax-full@3.2.2/es5/tex-mml-svg.min.js"}
+    assert set(external) <= allowed_host_assets, external
