@@ -1,4 +1,4 @@
-# Threat model (dev3)
+# Threat model — 0.3.0 release candidate
 
 The input is a potentially malformed local notebook, including saved MIME bundles, metadata, attachments and relative image references. The caller chooses the notebook and is responsible for the surrounding directory and process environment. The library does not execute notebook code, launch kernels, fetch remote images or intentionally embed notebook-provided JavaScript. It is not a sandbox.
 
@@ -17,3 +17,7 @@ Unsupported threats: hostile concurrent filesystem modification beyond documente
 ### Native mathematics (dev4)
 
 Marimo's frontend may request its own pinned MathJax script from jsDelivr when native math is rendered. This was observed in Chromium CI. Native math is therefore not guaranteed offline. The presentation regression monitors all external HTTP(S) requests and permits only the exact observed host asset URL; this is a test expectation, not a runtime firewall or endorsement of CDN integrity. Notebook-selected resource URLs remain prohibited in rendered images and math commands. For strict offline use, enforce network restrictions at the host/browser level; static HTML uses text for equations and does not add MathJax scripts. Frontend assets are outside the Python dependency audit.
+
+## RC1 review
+
+Per-render raster caching retains at most 128 entries and an estimated 16 MiB of URI/key bytes. Decoded content plus MIME forms the key; no filename-based trust, no persistent cache. Cache hits still enforce remaining presentation capacity. Tests cover changed files, symlink replacement, stricter limits, MIME mismatch and context cleanup. No process-wide exact memory bound. Default static HTML charges content fragments but excludes outer wrapper/separators; presentation-enabled static HTML accounts wrappers too. Native accounting covers input fragments and typed payloads, not final browser DOM. Windows uses the path-based fallback; concurrent filesystem races remain outside the threat model. This is a source review and regression suite, not an independent penetration test. Legacy v1/v2 compatibility fixtures added for RC1, pending CI. Do not use for hostile multi-tenant preview.

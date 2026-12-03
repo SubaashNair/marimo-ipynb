@@ -1,15 +1,18 @@
-# Stable 0.2.0 release checklist
+# 0.3.0rc1 release checklist
 
-- [x] RC2 remote CI: six jobs passed.
-- [x] RC2 Python 3.13: 40 non-browser tests, 99% combined coverage, 168/168 statements.
-- [x] RC2 browser and distribution jobs passed.
-- [x] User confirmed macOS isolated editable import after removing hidden flags, benchmark rendering, and real notebook rendering from another working directory.
-- [x] Owner approved MIT licence and 90% coverage enforcement.
-- [x] Add macOS uv CI and independent import checks; remove pytest path injection.
-- [x] Update version and distribution smoke-test expectation to 0.2.0.
-- [ ] Verify final stable CI, including macOS and coverage gate.
-- [ ] Review security limitations and remaining dependency warnings.
-- [ ] Approve merge and private release tag separately.
-- [ ] Verify PyPI name availability before any future publication.
+- [x] Dev5 accepted: commit 2bb7298, workflow 47098278303, 246 tests, 96.29% coverage, nine successful jobs.
+- [x] Public interface inventory and contract tests added; feature freeze.
+- [x] Source-based security review and known limitations documented.
+- [x] Verified Linux and owner-reported MacBook benchmark evidence documented.
+- [x] RC1 version metadata and distribution smoke checks updated.
+- [ ] Verify all RC1 Python jobs, including Windows and pinned Marimo 0.26.0, with coverage >=90%.
+- [ ] Verify all 246 prior cases plus added cases; investigate failures or capability-dependent skips.
+- [ ] Verify Chromium tests and no unexpected network requests.
+- [ ] Verify clean wheel and sdist installs, base and optional Plotly extra.
+- [ ] Verify dependency audit and comparative performance reports on RC1.
+- [ ] Owner reviews a representative real notebook locally.
+- [ ] Review Windows filesystem fallback limitations, native MathJax CDN, large raster latency and pytest warning.
+- [ ] Owner explicitly accepts RC1.
+- [ ] Separate approval for merge, tag and any publication.
 
-Repository remains private. No PyPI upload is authorized. Build locally with python -m build, python -m twine check --strict dist/*, and python scripts/check_distribution.py in a clean checkout.
+Repository stays private. No merge, tag, GitHub release or PyPI upload is authorized. Build artifacts are private CI artifacts only. Windows tests exercise the Python renderer, not Windows browser UI. Marimo 0.26.0 is pinned in one compatibility job; older versions are not certified.

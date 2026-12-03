@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0rc1 (unreleased)
+
+- Freeze public interfaces and add API contract and historical notebook tests.
+- Add representative saved Pandas/Plotly notebook fixtures and Windows CI.
+- Expand clean distribution checks to diagnostic APIs and optional Plotly extra.
+- Document verified performance evidence, threat boundaries and release checklist.
+
 ## 0.3.0.dev5 (unreleased)
 
 - Opt-in immutable diagnostic reports and structured MIME decisions.

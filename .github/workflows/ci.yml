@@ -62,7 +62,7 @@ jobs:
       - run: python scripts/check_distribution.py
       - uses: actions/upload-artifact@v6
         with:
-          name: stable-distributions
+          name: rc1-distributions
           path: dist/
   macos-uv:
     runs-on: macos-latest
@@ -126,3 +126,32 @@ jobs:
             comparison.json
             isolation.json
             medium-profile.txt
+
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[test,qa]"
+      - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
+      - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coverage-windows-${{ matrix.python }}
+          path: coverage.xml
+  marimo-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[test,qa]" "marimo==0.26.0"
+      - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing

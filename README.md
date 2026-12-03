@@ -2,7 +2,7 @@
 
 Read-only previews of existing Jupyter notebooks inside marimo, without conversion, code execution or rewriting the source file.
 
-**Status:** private 0.2.0 release preparation (final CI pending); not yet published to PyPI. Independent project, not an official marimo API.
+**Status:** private 0.3.0rc1 release candidate in validation; not published to PyPI. Independent project, not an official marimo API.
 
 ## Install from a local checkout
 
@@ -26,7 +26,7 @@ Use `read_ipynb(path, show_code=False, show_outputs=False)` for project instruct
 
 ## API
 
-`read_ipynb(path, *, show_code=True, show_outputs=True)` returns a marimo display object. The path accepts a string or pathlib.Path. It does not create editable or executable cells. Raw cells remain visible as text even when code is hidden.
+`read_ipynb(path, *, show_code=True, show_outputs=True, options=None)` returns a marimo display object. The path accepts a string or pathlib.Path. It does not create editable or executable cells. Raw cells remain visible as text even when code is hidden.
 
 ## Compatibility
 
@@ -37,7 +37,8 @@ Use `read_ipynb(path, show_code=False, show_outputs=False)` for project instruct
 | Top-level fenced code and code cells | Native highlighting for selected languages |
 | Basic standalone display math and simple inline math paragraphs | Restricted subset |
 | Saved stdout, stderr, exceptions, raster plots | Supported |
-| Rich DataFrame, Plotly and widget outputs | Plain-text fallback if available |
+| Saved DataFrame and Plotly representations | Opt-in restricted native rendering; otherwise saved fallback |
+| Arbitrary widget outputs | Plain-text fallback if available |
 | Raw HTML, SVG, remote images | Not supported |
 
 Images are restricted to the notebook directory, including resolved symlink targets, and 10 MiB per image. The renderer is not a security sandbox. Only preview notebooks and directories you trust. See [SECURITY.md](SECURITY.md).
@@ -56,7 +57,7 @@ python examples/generate_benchmark.py
 marimo edit examples/benchmark_viewer.py
 ```
 
-See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). The dev3 baseline passed the local macOS suite and the Linux Python 3.10–3.13 and Chromium CI matrix. RC2 passed six remote CI jobs and achieved 99% combined coverage on Python 3.13. Stable-version checks must be evaluated separately.
+See [testing strategy](docs/testing-strategy.md), [benchmark](docs/rendering-benchmark.md), and [release checklist](docs/release-checklist.md). Dev5 passed 246 distinct tests, nine CI jobs and 96.29% combined coverage. RC1 adds Windows and pinned Marimo compatibility jobs; their results must be verified separately.
 
 ## Licence and contribution
 
@@ -80,7 +81,7 @@ You may activate the project's environment and navigate to another working direc
 
 ## Experimental rich saved tables (0.3.0.dev1)
 
-Opt in with `from marimo_ipynb import RenderOptions` and `read_ipynb(path, options=RenderOptions(rich_tables=True, table_page_size=20))`. Default behavior remains unchanged. Supports rectangular Pandas HTML snapshots and dataresource JSON schema/records. HTML values stay textual; structured scalar types are preserved except integers outside JavaScript safe range, which become strings. Index and duplicate HTML headers get unique labels. MultiIndex spans, arbitrary HTML, markup-bearing cell text, styled output and malformed or oversized tables fall back to saved raster/plain text. No original dataset recovery. Native table search, sorting and pagination are delegated to Marimo; downloads disabled initially. No Plotly support. Run `python -m marimo edit examples/rich_table_viewer.py` for the synthetic fixture.
+Opt in with `from marimo_ipynb import RenderOptions` and `read_ipynb(path, options=RenderOptions(rich_tables=True, table_page_size=20))`. Default behavior remains unchanged. Supports rectangular Pandas HTML snapshots and dataresource JSON schema/records. HTML values stay textual; structured scalar types are preserved except integers outside JavaScript safe range, which become strings. Index and duplicate HTML headers get unique labels. MultiIndex spans, arbitrary HTML, markup-bearing cell text, styled output and malformed or oversized tables fall back to saved raster/plain text. No original dataset recovery. Native table search, sorting and pagination are delegated to Marimo; downloads disabled initially. Plotly has a separate opt-in setting. Run `python -m marimo edit examples/rich_table_viewer.py` for the synthetic fixture.
 
 ## Experimental saved Plotly charts (0.3.0.dev2)
 
@@ -105,3 +106,7 @@ Native Marimo mathematics may load the host frontend's MathJax CDN asset (observ
 `read_ipynb_with_diagnostics(path, options=...)` returns a RenderResult with `.content` and `.diagnostics`; `render_html_with_diagnostics` is the static equivalent. Diagnostics include per-cell and saved-output decisions, coarse structured rejection codes, wall-clock timings, admitted bytes and charged presentation bytes, and cache statistics. `diagnostics.to_records()` returns output records without notebook text, arbitrary MIME strings or paths. Admission and resource errors still raise. Timings are Python rendering time, not browser paint time. Raster cache is per render (128 entries, 16 MiB estimated retained URI/key bytes), content-addressed after bounded decoding, and can be disabled with `RenderOptions(cache_images=False)`. Every occurrence is charged and local files are reopened with existing filesystem checks. The cache does not persist across calls. See `scripts/benchmark_rendering.py` and `scripts/compare_benchmarks.py` for paired CI measurements; no universal latency guarantee.
 
 For cache and diagnostics isolation run `python scripts/benchmark_isolation.py --output isolation.json --profile medium-profile.txt --repeats 9`. Includes seeded 768x768 PNG payloads, repeated animated GIFs, rotated benchmark order, and Python cProfile output for the mixed workload. These measurements are not browser latency or statistical significance tests. The ordinary renderer avoids output-level timer calls when diagnostics are disabled.
+
+## Release candidate reference
+
+See [public API](docs/api.md), [performance evidence](docs/performance.md), [security boundaries](docs/security.md), and [0.3.0 release checklist](docs/release-checklist.md). Python 3.10–3.13 and Marimo 0.26.0 are the tested target; Windows validation is pending. The dependency declaration remains unchanged to avoid an unverified minimum-version claim. Other Marimo versions are not guaranteed. No publication or merge is authorized.
