@@ -52,3 +52,6 @@ release-evidence/
 audit-env/
 audit-requirements.txt
 audit.json
+
+# Generated browser captures; review before public inclusion
+demo-gallery/

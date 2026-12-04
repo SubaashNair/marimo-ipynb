@@ -140,6 +140,10 @@ This package complements Jupyter; it is not a replacement for JupyterLab or a no
 | Arbitrary widgets | Saved text/raster fallback where available |
 | Raw active HTML, SVG, remote images | Not directly rendered |
 
+## Demonstration gallery
+
+Explore five synthetic examples in the [demonstration gallery](docs/demo-gallery.md): quick start, retail EDA, interactive Plotly, teaching and diagnostics. Browser-generated captures are reviewed before inclusion.
+
 ## Try the included examples
 
 From the repository root, with the optional Plotly extra installed:
