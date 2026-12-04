@@ -176,4 +176,4 @@ See [security boundaries](docs/security.md), [compatibility](docs/compatibility.
 
 ## Contributing and licence
 
-Licensed under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). The repository remains private during public-release preparation.
+Licensed under the [MIT License](LICENSE). See [contribution guidelines](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [support](SUPPORT.md), [security policy](SECURITY.md) and [maintenance policy](docs/maintenance.md). The repository remains private during public-release preparation.

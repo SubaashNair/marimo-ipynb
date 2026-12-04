@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible non-security defect
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. For vulnerabilities, see SECURITY.md and report privately. Use synthetic examples; redact credentials, notebook contents and personal data."
+  - type: input
+    id: versions
+    attributes:
+      label: Environment and versions
+      description: marimo-ipynb, Python, marimo, Plotly if relevant, OS and browser
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      options:
+        - Native marimo
+        - Static HTML
+        - Both
+        - Installation or other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Synthetic notebook or code, render options and steps; never attach confidential notebooks.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Optional; review all content and metadata before sharing.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked existing issues and documented limitations.
+          required: true
+        - label: This report contains no credentials, confidential notebooks or private student data, and is not a vulnerability disclosure.
+          required: true

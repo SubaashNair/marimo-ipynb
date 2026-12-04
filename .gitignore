@@ -25,3 +25,24 @@ venv/
 owner-uat.json
 *_macbook.json
 benchmark-dependencies.txt
+
+# Local credentials and sensitive configuration (not a replacement for secret scanning)
+.env
+.env.*
+!.env.example
+!.env.template
+.envrc
+.netrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+service-account.json
+# Private local audit output
+gitleaks.json
+.gitleaks-report.json
+reliability-results/
