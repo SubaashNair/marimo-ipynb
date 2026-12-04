@@ -47,3 +47,9 @@ PRE-2 prepares contributor, conduct, security, support and maintenance policies,
 ## PRE-3 follow-up
 
 PRE-2 validated all 13 jobs in workflow 47272158203. PRE-3 metadata, archive inspection, private CI licence/SBOM generation and inactive Trusted Publishing design implemented; see [packaging engineering](packaging-engineering.md). Previous actual distributions inspected. New evidence pending CI; PKG-01/PKG-02 remain open for authenticated name/ownership, settings, full licence review and compatibility bounds. SEC-01/SEC-02 remain blockers. No publication authorized.
+
+## PRE-0 supplemental history screening — 2026-12-04
+
+The earlier connector call-limit blocker for main diff screening was addressed by batching requests. Retrieved 42/42 listed main commit diffs (41 nonempty, one empty), including merge diffs; screened for private-key headers, GitHub token prefixes, AWS access-key identifiers, common OpenAI/Slack/Google API token formats, quoted credential assignments and recognizable absolute user-directory paths. Zero pattern matches in these returned texts. This supersedes the earlier incomplete main diff screening only; no assurance of complete diff/blob coverage, binary contents, author metadata, other refs, deleted objects or PR/CI/asset privacy. The full local mirror scanner and manual review remain required. Current main comparison against initial commit enumerated 74 changed paths, including saved example notebooks and a PNG; inspect their contents and historical versions for privacy/IP. No raw secrets or author addresses stored. Existing PR #4 and PRE-1 through PRE-3 work preserved.
+
+PRE-3 workflow 47277289397 completed successfully (13/13 jobs). Archive and licence/SBOM generation job success is not manual licence clearance. SEC-01, SEC-02, CI-01 and unresolved PKG gates remain open. No version/source/test changes in this supplemental audit. Public launch remains blocked.
