@@ -1,0 +1,35 @@
+# PRE-0 public release readiness audit — 2026-12-04
+
+Status: preliminary repository audit completed; public launch blocked pending full-history and settings verification. Audited main b1b1847501ed84c6138746bf221544d25fdac71a. Repository private. No change to visibility, version, source, tests, dependencies or publishing permissions.
+
+## Verified evidence
+- Main push workflow [47244412342](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47244412342): 13 successful jobs; 254 Python cases per environment, 12 browser passes and one strict expected failure for the Marimo MathJax reset; ten reliability sessions each one pass and one expected failure. 267 distinct cases; 90% coverage gate remains. Linux Python 3.13 96.71%, Windows 3.13 96.01%.
+- [Package artifact](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47244412342/artifacts/15792288774): wheel and sdist clean installs (base and Plotly extra), CI validation passed. Archive member inventory and contents not separately inspected in PRE-0.
+- [Dependency audit](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47244412342/artifacts/15793975587): pip-audit reported no known vulnerabilities for resolved Python dependencies, including Marimo 0.26.1, Pillow 13.0.0 and Plotly 6.9.0. Not a frontend, OS, license or secret scan.
+- MIT LICENSE present; SPDX metadata, Python >=3.10, Python 3.10–3.13 classifiers, setuptools build. Runtime deps marimo, nbformat>=5.7, markdown-it-py>=3, bleach[css]>=6, Pillow>=10. Plotly >=6,<7 optional. Marimo minimum not constrained; compatibility policy needs an explicit evidence-backed floor, not a guessed one. Latest default CI installed 0.26.1; pinned job tests 0.26.0.
+- Current CI actions SHA-pinned; contents read permission; no publishing in reviewed quality workflow. No publish.yml at checked path; settings, other workflows and PyPI account/project ownership not verified.
+- README, API, security and contributor docs exist; README still says unreleased candidate whereas changelog records private release 2026-12-03. API/security headings still RC1; release notes/checklist retain historical authorization language. Actual release/tag inventory not accessible in this audit. README example uses a named project path: replace with neutral synthetic example.
+- CODE_OF_CONDUCT.md, .github/ISSUE_TEMPLATE/bug_report.yml and .github/pull_request_template.md absent at checked paths. Other possible template locations not inventoried.
+
+## Git history and exposure scope
+42 main commit records retrieved, messages reviewed for scope; search response supplied no diff text or author email. Attempt at per-commit diff scanning exceeded connector call limit; no complete scan result. Branch comparison: feat/native-rendering-v0.2 behind 30, feat/rich-rendering-v0.3 behind 3, fix/legend-mathjax-race behind 1, each zero ahead; investigate/legend-rerender diverges two commits ahead and two behind. Its two changed files (.github/workflows/legend-investigation.yml and tests/browser/test_legend_investigation.py) were retrieved and screened, as were README, SECURITY, CONTRIBUTING, pyproject and .gitignore. No matches in those seven current files for limited patterns (GitHub/AWS/OpenAI/Slack token shapes, private-key headers, absolute /Users paths). This is not a full secret scan. Investigation scripts record timing/visibility diagnostics; artifacts require review. Existing ignore rules exclude owner-uat.json, *_macbook.json, benchmark-dependencies.txt, virtualenvs and generated benchmarks, but not common .env/key patterns. Ignore rules do not remove history.
+
+## Findings and priorities
+| ID | Priority | Finding | Exit evidence |
+|---|---|---|---|
+| SEC-01 | Blocker | Full Git history secret scan incomplete | Redacted scanner report, all refs; owner reviews any findings and revokes exposed credentials |
+| SEC-02 | Blocker | Historical notebooks, datasets, author emails, PR/issues, logs and assets not fully inventoried | Owner-approved privacy and IP review; no private student data or sensitive metadata |
+| SEC-03 | High | Common secret file ignores missing; security reporting and support policy not finalized | PRE-2 policy, ignore rules and GitHub private reporting verified |
+| PKG-01 | High | PyPI name/ownership, trusted publishing and project environment unverified | Owner verifies name/project, account and OIDC mapping; no upload |
+| PKG-02 | High | Archive content/license inventory and compatible dependency floor not independently verified | Inspect wheel/sdist and runtime/transitive license notices; test declared lower bounds or document tested policy |
+| DOC-01 | High | Stale private release/candidate language and dev milestone headings | Consistent public-ready README, API, release notes and neutral examples |
+| GOV-01 | High | Public contribution and moderation documents incomplete | Code of conduct, contribution and issue/PR templates, maintainer reporting channels |
+| QA-01 | Medium | Known upstream legend reset; race test can skip on unavailable CDN; 300 ms settling heuristic | Keep strict xfail, record upstream issue and evidence; distinguish slow timeout from failure; do not claim production fixed |
+| CI-01 | High | Settings, branch protection, action policies, secret scanning, release permissions unverified | Owner checks settings, environments and protected release approvals |
+| DEMO-01 | Medium | Public demonstration and accessibility review outstanding | Synthetic demo notebooks/screenshots only, no student data |
+
+## Remediation sequence
+PRE-0: complete local audit per public-release-local-audit.md and owner settings/metadata review. PRE-1: rewrite onboarding/docs. PRE-2: governance/security policy and contribution templates. PRE-3: package discovery metadata, compatibility policy, SBOM/license review, build archive checks and trusted publishing design (no automatic publish). PRE-4: synthetic examples and screenshots. PRE-5: full tests and dependency/secret scans on exact release head, review upstream status. PRE-6: explicit visibility and separate publishing approval. Keep 267 test cases (266 passes plus expected upstream failure), 90% gate, 13 existing jobs and public API. Do not merge, tag, publish, change visibility or rewrite history without approval.
+
+## Scope limits
+No raw Git clone or complete object/ref enumeration, no access to secret values/settings, no full history scanner run, no tag/release asset inventory or independent PyPI account verification. No certification of secret absence. Public launch remains blocked until these are resolved.
