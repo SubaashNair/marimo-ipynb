@@ -107,3 +107,36 @@ Together with the earlier 7/7 owner IP declaration, accessible PR/issue review a
 ## PRE-5 candidate preparation
 
 Owner PRE-0 and PRE-4 manual acceptance retained. PRE-4 workflow 47301171526 failed four Linux lint jobs and EDA browser visibility; corrective changes and version 0.3.1 staged. Exact-head automated validation, gallery artifacts, final distribution checks and owner release gates pending. See public-release-checklist-0.3.1.md. No release authorized.
+
+## Technical acceptance — 2026-12-04
+
+Validated candidate `96bde2a04f1c0709e13f8dea7175ffc5e8776f5f`, [workflow 47303428291](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291), completed successfully, 13/13 jobs. This evidence applies to that candidate, not to any later documentation commit or final main merge.
+
+- 259 non-browser cases passed in each of eight Python jobs: Linux Python 3.10–3.13, macOS uv, Windows 3.10 and 3.13, pinned Marimo compatibility. Combined statement/branch coverage 96.71% Linux/macOS/pinned Marimo and 96.01% Windows; 90% gate retained. All four Linux Ruff checks passed.
+- Chromium: 17 passed, 1 strict expected failure, 1 warning. All five demonstration cases passed. Ten independent legend sessions: each 1 passed and 1 xfailed, no retries; 10/10 successful. 277 distinct cases (259 + 18), 2110 executions (8 × 259 + 18 + 20), 2099 passes, 11 expected failures, zero unexpected failures. The strict xfail exposes the known Marimo MathJax race, not a production fix.
+- PRE-4 prior failed run 47301171526 was corrected by narrowly scoped B018 annotations, removal of unused import, actual visible table cell/header checks and explicit gallery upload. No test removed or coverage gate lowered.
+
+### Gallery evidence
+
+[Actual gallery artifact 15826326166](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15826326166): five 1280 × 900 Chromium PNGs and three-frame looping Plotly GIF (1200 ms/frame). Prior artifact inspection found quick-start saved result 54, four-row native EDA table and controls, revenue/target chart, teaching navigation/math/collapsed code and diagnostics with saved fallback/records. GIF verified both traces, revenue hidden, revenue restored. Minor polish: teaching and diagnostics captures do not cover entire content; final GIF frame includes transient legend tooltip. Accepted as technical visual evidence; no mock screenshots, no binaries embedded in README. Public gallery inclusion/owner approval separate.
+
+### Distribution evidence
+
+[Candidate archives 15826615065](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15826615065); [archive inventory 15824594636](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15824594636). CI passed build, Twine strict, isolated base and Plotly-extra installs, pip check, read-only smoke tests, archive allowlist and wheel RECORD. Prior artifact inspection reported independently matching inventory and hashes:
+
+| Archive | Bytes | Regular members | SHA256 |
+|---|---:|---:|---|
+| marimo_ipynb-0.3.1-py3-none-any.whl | 30054 | 25 | d5200ff7dfa4ae2e1e418f34d86fda62bd50e2bc68a40d4351827d3a35585ab5 |
+| marimo_ipynb-0.3.1.tar.gz | 42920 | 43 | 4f5d11f31948f1c5cb06b9f70862a306e7e603824acafe49a9edef5266bb1ad1 |
+
+MIT licence, Python >=3.10, 0.3.1 metadata verified in prior inspection. No notebooks/data/screenshots or unrelated binary paths in inventories. Sdist includes test modules but not their example fixtures; full developer suite is run from checkout, not a self-contained sdist test environment. These hashes identify CI artifacts, not future rebuilt or uploaded archives. Revalidate after authorized merge.
+
+### Supply-chain and performance
+
+[Supply-chain 15826460387](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15826460387), [dependency audit 15826450031](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15826450031). CI recorded 42 distributions including project, no known vulnerabilities. Prior inspection reported 41 resolved dependencies with exact normalized name/version agreement across freeze, CycloneDX 1.4 components, vulnerability audit and licence CSV excluding project; zero skipped audits. 27 explicit licence expressions, 15 legacy/classifier rows; owner licence acceptance recorded separately. SBOM has no dependency relationship edges; component inventory only, not complete dependency graph. Audit covers resolved Python Linux environment, not frontend/OS/all platforms/future versions; no independent legal clearance.
+
+[Performance comparison 15826151402](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15826151402) successful. Prior artifact review reported dev4 baseline → candidate median ms: small 9.59 → 9.15, medium 188.90 → 185.29, large 886.14 → 883.32, repeated raster 113.29 → 113.03. No observed regression in this run; small differences may be measurement noise, no universal latency claim.
+
+PRE-4 technical and PRE-5 candidate engineering gates accepted for tested SHA. Owner PRE-0 audit retained within reviewed scope. Final exact-head validation after this documentation update, final scan/changed-content review, settings, PyPI ownership and explicit authorizations remain open.
+
+Risk disposition: DEMO-01 technical evidence accepted, public embedding remains optional pending owner approval; PKG-02 candidate archives validated, compatibility bounds and post-merge revalidation open; SEC-01 final scan and CI-01/PKG-01 remain open. SEC-02 owner acceptance retained, final changed-content review required. No publication authorized.

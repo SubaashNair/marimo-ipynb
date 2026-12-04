@@ -11,3 +11,7 @@ All examples use fictional data and saved outputs. No original notebook executio
 | Diagnostics: saved output decisions | [Notebook](../examples/demos/diagnostics.ipynb) | [Viewer](../examples/demos/diagnostics_viewer.py) |
 
 Run `python -m marimo edit examples/demos/quick_start_viewer.py` (substitute any viewer above). For real browser captures run `python -m pytest tests/browser/test_demonstrations.py -v --browser chromium` after installing test/qa extras and Chromium. CI uploads the `demonstration-gallery` artifact containing screenshots and an animated Plotly legend sequence. Actual captures must be reviewed before embedding in public README; no mock or unverified image is presented as a screenshot. The GIF is a sequence of verified chart states, not a screen recording.
+
+## Verified candidate captures
+
+Workflow [47303428291](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291) passed all five demonstration browser cases. [Download the five actual screenshots and three-frame GIF](https://github.com/SubaashNair/marimo-ipynb/actions/runs/47303428291/artifacts/15826326166) while the private artifact remains available. Technical visual review accepted; teaching/diagnostic captures are partial and final GIF frame has a transient tooltip. Artifacts may expire and require repository access; no permanent public image links or embedded binaries are claimed. Regenerate using the command above.
