@@ -103,3 +103,7 @@ Following the supplied manual review instructions, the owner stated that everyth
 - [x] Detailed third-party licence review, including attribution and redistribution obligations.
 
 Together with the earlier 7/7 owner IP declaration, accessible PR/issue review and two successful Gitleaks scans, PRE-0 manual audit is accepted at owner level for the reviewed snapshot. No new concern was reported by the owner. Exact files/ref SHAs, individual licence dispositions, email values, binary metadata and historical artifact inventories were not supplied with this confirmation; no independent reinspection or legal certification is claimed. Earlier independent verification limitations remain in the record. SEC-02 owner review gate satisfied; PKG-02 owner licence review accepted, with compatibility bounds and final distribution checks still required. Final exact-release-ref secret scan, unresolved scan count discrepancy, final changed-content review, CI-01 settings verification, PKG-01 namespace/ownership and other release approval gates remain outstanding. No merge, history rewrite, tag, publication or visibility change authorized by this attestation.
+
+## PRE-5 candidate preparation
+
+Owner PRE-0 and PRE-4 manual acceptance retained. PRE-4 workflow 47301171526 failed four Linux lint jobs and EDA browser visibility; corrective changes and version 0.3.1 staged. Exact-head automated validation, gallery artifacts, final distribution checks and owner release gates pending. See public-release-checklist-0.3.1.md. No release authorized.

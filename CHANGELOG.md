@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (unreleased public-release candidate)
+
+- Prepare public onboarding, contribution and security policies, compatibility guidance and five synthetic notebook demonstrations.
+- Add package discovery metadata, archive member and wheel RECORD validation, licence inventory and CycloneDX dependency SBOM generation.
+- Add ten demonstration regression cases and actual browser capture pipeline. Retain existing public API, runtime requirements and 90% coverage gate.
+- Record owner privacy/IP and licence review and Gitleaks evidence; final launch gates remain separate.
 
 - Identify the intermittent legend failure: marimo 0.26.0 `mo.ui.plotly` re-applies the original figure when its MathJax script loads, resetting earlier legend changes. Documented as a known limitation.
 - Replace the legend test's re-click recovery with synchronisation on MathJax readiness and a single click; add a controlled late-MathJax race test as a strict expected failure. The reliability gate runs both.

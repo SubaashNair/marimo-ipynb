@@ -11,8 +11,8 @@ def _():
         options=RenderOptions(rich_tables=True, interactive_plotly=True,
                               presentation=PresentationOptions.preset("teaching")),
     )
-    result.content
-    return 
+    result.content  # noqa: B018 - marimo displays the final expression
+    return
 
 if __name__ == "__main__":
     app.run()

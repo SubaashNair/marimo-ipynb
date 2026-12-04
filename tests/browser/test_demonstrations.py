@@ -23,7 +23,11 @@ def test_demo_browser(page, tmp_path_factory, slug, title):
         page.goto(url)
         expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible(timeout=60000)
         if slug == "eda":
-            expect(page.locator("marimo-table").first).to_be_visible()
+            table = page.locator("marimo-table").first
+            expect(table.get_by_text("North", exact=True)).to_be_visible(timeout=15000)
+            expect(table.get_by_text("South", exact=True)).to_be_visible()
+            expect(table.get_by_role("columnheader", name="Revenue")).to_be_visible()
+            table.get_by_text("North", exact=True).scroll_into_view_if_needed()
         if slug == "teaching":
             expect(page.get_by_role("navigation", name="Notebook contents")).to_be_visible()
         if slug == "plotly":

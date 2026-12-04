@@ -11,12 +11,12 @@ def _():
         options=RenderOptions(rich_tables=True, interactive_plotly=True,
                               presentation=PresentationOptions.preset("default")),
     )
-    result.content
+    result.content  # noqa: B018 - marimo displays the final expression
     return (result,)
 
 @app.cell
 def _(result):
-    result.diagnostics.to_records()
+    result.diagnostics.to_records()  # noqa: B018 - marimo cell output
     return
 
 if __name__ == "__main__":

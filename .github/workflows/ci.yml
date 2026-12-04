@@ -53,6 +53,12 @@ jobs:
           name: browser-diagnostics
           path: test-results/
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: demonstration-gallery
+          path: demo-gallery/
+          if-no-files-found: error
   package:
     runs-on: ubuntu-latest
     steps:

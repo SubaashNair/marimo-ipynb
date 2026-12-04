@@ -4,7 +4,7 @@ Preview existing Jupyter notebooks inside marimo — without executing their cel
 
 Designed for educators sharing saved lesson materials, data scientists reviewing analyses, and teams migrating gradually from Jupyter to marimo.
 
-**Availability:** private v0.3.0 release recorded in the changelog; public release preparation is underway. Not published to PyPI. Independent project, not an official marimo API.
+**Availability:** private v0.3.0 release recorded in the changelog; v0.3.1 is the proposed first public release, not yet released. Not published to PyPI. Independent project, not an official marimo API.
 
 ## What can I do?
 
