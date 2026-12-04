@@ -1,12 +1,17 @@
 # Changelog
 
-## 0.3.0 (unreleased; approval pending)
+## Unreleased
+
+- Identify the intermittent legend failure: marimo 0.26.0 `mo.ui.plotly` re-applies the original figure when its MathJax script loads, resetting earlier legend changes. Documented as a known limitation.
+- Replace the legend test's re-click recovery with synchronisation on MathJax readiness and a single click; add a controlled late-MathJax race test as a strict expected failure. The reliability gate runs both.
+
+## 0.3.0 (2026-12-03, private GitHub release)
 
 - Consolidate rich saved tables and Plotly, presentation presets, bounded admission, raster caching and diagnostics from development milestones below.
 - Retain frozen RC1 public API and legacy notebook normalization.
 - Add repeated browser reliability gate and local owner acceptance procedure. Validated candidate: 13 CI jobs, 266 distinct tests, 10 independent legend sessions, owner UAT 8/8 renders and 10/10 visual checks. See docs/release-checklist.md and docs/performance.md.
 - Harden CI after acceptance: Plotly legend test re-applies a toggle lost to a chart re-render, actions pinned to commit SHAs, pip caching, broader ruff rules. Revalidated at 7b27d11 (13 CI jobs, 2054 executions).
-- Known limitations: restricted MIME support, large raster latency, host MathJax network requests, Windows path-based filesystem checks, intermittent legend interaction observed in RC1. No sandbox guarantee.
+- Known limitations: restricted MIME support, large raster latency, host MathJax network requests, Windows path-based filesystem checks, intermittent legend interaction observed in RC1 (cause identified after release, see Unreleased). No sandbox guarantee.
 
 
 ## 0.3.0rc1 (unreleased)

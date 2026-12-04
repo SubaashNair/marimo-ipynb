@@ -39,8 +39,9 @@ def test_presentation(page,presentation_viewer_url,width,scheme):
     expect(table.get_by_text("QA-01",exact=True)).to_be_visible()
     chart = output_region.locator(".js-plotly-plot")
     expect(chart.locator(".gtitle")).to_have_text("Collapsed Plotly chart")
+    from test_plotly import settle_after_mathjax, wait_state
+    settle_after_mathjax(page)
     chart.locator(".legendtoggle").first.click()
-    from test_plotly import wait_state
     wait_state(chart,"el => el.data?.[0]?.visible === 'legendonly'")
     output_button.click()
     expect(output_region).not_to_be_visible()
