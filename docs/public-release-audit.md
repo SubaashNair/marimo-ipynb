@@ -67,3 +67,27 @@ Owner screenshots: 46 reachable commits, 4 merge and 42 non-merge. Standard Gitl
 ## PRE-3 supply-chain artifact inspection (PRE-4)
 
 Independently opened actual ZIP artifacts 15819159361 and 15820292625 from successful workflow 47292197306. Licence CSV contains 42 distributions (project plus 41 dependencies); 27 have License-Expression, 15 have legacy/classifier metadata only, none lack all three fields. CycloneDX 1.4 contains 41 components, 41 dependency records and zero reported vulnerabilities; normalized name/version pairs exactly match the 41 frozen requirement lines and licence inventory excluding project. This does not establish a complete dependency graph or legal clearance. Docutils 0.23.1 reports public domain/BSD/GPL classifiers and ships multiple notices; review actual component/file terms, not a blanket assumption of GPL or permissive licensing. Review all 15 non-SPDX rows and bundled third-party notices, platform-specific dependencies and frontend assets separately. Archive inventory shows wheel 25 members, 29947 bytes SHA256 6f549797382bb83ae58f0a78426d96d210976c34990001c1a7540a9ffc0eef85; sdist 42 members, 42233 bytes SHA256 4ca75c7cc2eb55db9d2d7682b3e6d72d41f2c6992cb71068bdd7fec6ebd136c8. These are reported hashes in the CI inventory, not independently recomputed from distribution bytes in this review. No notebook/data/key paths in listed members. PKG-02 manual licence clearance and compatibility floor remain open.
+
+## PRE-0B owner intellectual property declaration — 2026-12-04
+
+The repository owner explicitly confirmed all seven declarations in the PRE-0B checklist on 2026-12-04. This is an owner attestation, not an independent legal opinion or technical clearance.
+
+- [x] I have the right to publish the source code developed for marimo-ipynb under the MIT licence.
+- [x] No confidential employer-owned or institutional source code has been incorporated without authorization.
+- [x] No actual student submissions, personal records or confidential teaching materials are included.
+- [x] Third-party code, where incorporated, has been appropriately licensed and attributed.
+- [x] All example images, attachments and demonstration assets are original, synthetic or authorized for redistribution.
+- [x] AI-assisted contributions have been reviewed for potential copied material and licensing concerns.
+- [x] I understand that successful secret scanning does not replace intellectual property or privacy clearance.
+
+### Independent verification status
+
+- Current notebook review: nine identified notebooks' source, structured saved outputs and metadata reviewed; no apparent private records found. Historical versions remain pending.
+- Binary review: examples/image.png and presentation.ipynb embedded a.png identified; independent visual inspection not completed (connector binary retrieval and attachment decoding limitations). Owner authorization above does not substitute for visual/metadata inspection.
+- Git author/committer metadata: email addresses unavailable through connector; local privacy review pending.
+- PR/issue review: current descriptions and accessible discussion timelines of PRs #1–#4 reviewed; issue search returned zero standalone issues and retrieved timelines had no comments. Historical edited/deleted content not independently verified. Historical documentation includes a named local project notebook reference; review and neutralize if appropriate.
+- Workflow logs/release assets: partial review only; historical traces, screenshots, logs and release assets require inventory and privacy inspection.
+- Licence review: installed metadata and SBOM consistency checked; detailed licence obligations, legacy metadata and bundled notices remain open.
+- Secret scanning: both owner Gitleaks scans accepted for scanned snapshot; final exact-ref scan and one-commit count discrepancy remain outstanding.
+
+Owner IP declaration accepted (7/7); SEC-02 remains open for independent technical privacy/IP checks, PKG-02 remains open for detailed licence review, and CI-01/PKG-01 and other release gates remain unchanged. No approval to merge, tag, rewrite history, publish or change visibility is implied.
