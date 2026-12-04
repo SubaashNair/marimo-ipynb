@@ -91,3 +91,15 @@ The repository owner explicitly confirmed all seven declarations in the PRE-0B c
 - Secret scanning: both owner Gitleaks scans accepted for scanned snapshot; final exact-ref scan and one-commit count discrepancy remain outstanding.
 
 Owner IP declaration accepted (7/7); SEC-02 remains open for independent technical privacy/IP checks, PKG-02 remains open for detailed licence review, and CI-01/PKG-01 and other release gates remain unchanged. No approval to merge, tag, rewrite history, publish or change visibility is implied.
+
+## PRE-0B owner manual audit acceptance — 2026-12-04
+
+Following the supplied manual review instructions, the owner stated that everything was verified and manually checked. Record this as owner acceptance of the five remaining PRE-0B categories:
+
+- [x] Historical notebook versions, saved outputs and metadata.
+- [x] Binary images and embedded attachments, including privacy and redistribution rights.
+- [x] Git author and committer identity/email privacy.
+- [x] Historical workflow artifacts and release assets.
+- [x] Detailed third-party licence review, including attribution and redistribution obligations.
+
+Together with the earlier 7/7 owner IP declaration, accessible PR/issue review and two successful Gitleaks scans, PRE-0 manual audit is accepted at owner level for the reviewed snapshot. No new concern was reported by the owner. Exact files/ref SHAs, individual licence dispositions, email values, binary metadata and historical artifact inventories were not supplied with this confirmation; no independent reinspection or legal certification is claimed. Earlier independent verification limitations remain in the record. SEC-02 owner review gate satisfied; PKG-02 owner licence review accepted, with compatibility bounds and final distribution checks still required. Final exact-release-ref secret scan, unresolved scan count discrepancy, final changed-content review, CI-01 settings verification, PKG-01 namespace/ownership and other release approval gates remain outstanding. No merge, history rewrite, tag, publication or visibility change authorized by this attestation.
