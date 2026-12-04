@@ -1,6 +1,6 @@
-# Public API — 0.3.0rc1
+# Public API — v0.3 series
 
-The following interfaces are frozen for the 0.3.0 release candidate. Internal modules and private helpers are not compatibility promises.
+The following interfaces are frozen for v0.3.0. Internal modules and private helpers are not compatibility promises.
 
 ## Render functions
 

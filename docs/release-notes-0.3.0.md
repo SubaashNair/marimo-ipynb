@@ -1,4 +1,4 @@
-# v0.3.0 — private release notes (draft)
+# v0.3.0 — private release notes
 
 Read-only Jupyter notebook previews inside Marimo. No notebook execution or conversion on disk. Existing read_ipynb calls remain compatible.
 
@@ -9,7 +9,7 @@ Read-only Jupyter notebook previews inside Marimo. No notebook execution or conv
 - Structured diagnostic records and static HTML diagnostic API.
 - Legacy notebook normalization (v1–v4), verified Linux/macOS/Windows Python compatibility.
 
-## Installation after private release approval
+## Installation from authorized private distributions
 Use the validated wheel in the environment that runs Marimo; install the optional extra for Plotly. No PyPI availability is claimed. See README and docs/api.md.
 
 ## Validation
@@ -19,4 +19,4 @@ Candidate abbcfc27b1ebfe901536900353787f402a874995: 13 CI jobs, 266 distinct cas
 Not a sandbox. Restricted MIME, table and Plotly support; arbitrary widget state is not restored. Large raster previews can be slow; native math may request host MathJax CDN asset. Windows path-based checks are not race-proof. Python dependency audit does not cover frontend or OS components. Marimo 0.26.0 specifically tested; other versions not certified. Legend changes made before marimo's MathJax CDN script finishes loading can be reset: marimo 0.26.0 `mo.ui.plotly` re-applies the original figure at that point (identified after release; see README known limitation). A second click works. Existing pytest warning remains.
 
 ## Release governance
-Draft only; no merge, tag, release creation, visibility change or upload authorized. Prefer a merge commit preserving the benchmark baseline commit in main ancestry. Confirm the final documentation commit and checks before merge; validate main before tagging. No public publication without separate approval.
+The changelog records a private GitHub release on 2026-12-03. This historical release record does not authorize public publication. Public-release preparation proceeds separately; no visibility change or upload without explicit approval.
