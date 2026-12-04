@@ -140,3 +140,7 @@ MIT licence, Python >=3.10, 0.3.1 metadata verified in prior inspection. No note
 PRE-4 technical and PRE-5 candidate engineering gates accepted for tested SHA. Owner PRE-0 audit retained within reviewed scope. Final exact-head validation after this documentation update, final scan/changed-content review, settings, PyPI ownership and explicit authorizations remain open.
 
 Risk disposition: DEMO-01 technical evidence accepted, public embedding remains optional pending owner approval; PKG-02 candidate archives validated, compatibility bounds and post-merge revalidation open; SEC-01 final scan and CI-01/PKG-01 remain open. SEC-02 owner acceptance retained, final changed-content review required. No publication authorized.
+
+## PRE-6 Trusted Publishing preparation
+
+Owner screenshots confirm pending PyPI publisher and GitHub pypi ref rules; owner confirmed reviewer settings saved and administrator bypass disabled. Manual-only workflow and offline regression checks prepared; no dispatch, merge, tag, upload or visibility change. See publishing-runbook.md. New exact-head validation required; prior 277 cases and 90% coverage retained. OIDC and actual environment enforcement remain unverified.

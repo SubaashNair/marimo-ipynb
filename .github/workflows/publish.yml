@@ -1,0 +1,125 @@
+name: Publish to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Approved full main commit SHA
+        required: true
+        type: string
+      version:
+        description: Approved stable version (without v)
+        required: true
+        type: string
+      ci_run:
+        description: Successful main push Quality checks run ID
+        required: true
+        type: string
+      wheel_sha:
+        description: Independently approved wheel SHA256
+        required: true
+        type: string
+      sdist_sha:
+        description: Independently approved sdist SHA256
+        required: true
+        type: string
+      publish:
+        description: Explicitly authorize public upload (false = validation only)
+        type: boolean
+        default: false
+        required: true
+permissions: {}
+concurrency:
+  group: pypi-publication
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      VERSION: ${{ inputs.version }}
+      CI_RUN: ${{ inputs.ci_run }}
+      WHEEL_SHA: ${{ inputs.wheel_sha }}
+      SDIST_SHA: ${{ inputs.sdist_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require main dispatch
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: candidate-distributions
+          run-id: ${{ inputs.ci_run }}
+          github-token: ${{ github.token }}
+          path: dist/
+      - run: python scripts/publish_guard.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: approved-distributions
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: preflight
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/marimo-ipynb/
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: approved-distributions
+          path: dist/
+      - name: Recheck approved bytes and public release reference
+        env:
+          VERSION: ${{ inputs.version }}
+          WHEEL_SHA: ${{ inputs.wheel_sha }}
+          SDIST_SHA: ${{ inputs.sdist_sha }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, urllib.request, urllib.error
+          v = os.environ["VERSION"]
+          assert re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", v)
+          sha = os.environ["RELEASE_SHA"]
+          repo = "repos/SubaashNair/marimo-ipynb"
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", path], text=True))
+          assert not api(repo)["private"]
+          assert api(repo + "/commits/main")["sha"] == sha == os.environ["GITHUB_SHA"]
+          assert api(repo + "/commits/v" + v)["sha"] == sha
+          release = api(repo + "/releases/tags/v" + v)
+          assert not release["draft"] and not release["prerelease"]
+          expected = {"marimo_ipynb-" + v + "-py3-none-any.whl": os.environ["WHEEL_SHA"],
+                      "marimo_ipynb-" + v + ".tar.gz": os.environ["SDIST_SHA"]}
+          files = list(pathlib.Path("dist").iterdir())
+          assert {p.name for p in files} == set(expected)
+          for p in files:
+              assert p.is_file() and not p.is_symlink()
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == expected[p.name]
+          try:
+              with urllib.request.urlopen("https://pypi.org/pypi/marimo-ipynb/" + v + "/json", timeout=15):
+                  raise SystemExit("Version already exists; stop and review")
+          except urllib.error.HTTPError as e:
+              if e.code != 404:
+                  raise
+          PY
+      - name: Publish approved archives
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        with:
+          packages-dir: dist/
+          skip-existing: false
+          attestations: true
