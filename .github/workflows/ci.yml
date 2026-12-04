@@ -182,13 +182,15 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[test,qa]" "marimo==0.26.0"
       - run: python -m playwright install --with-deps chromium
+      # Each session runs the MathJax-synchronised legend test and the controlled
+      # late-MathJax race test (strict xfail until marimo keeps legend state).
       - name: Ten independent legend sessions (no retries)
         shell: bash
         run: |
           failures=0
           for attempt in $(seq 1 10); do
             echo "Legend reliability attempt $attempt of 10"
-            if ! python -m pytest tests/browser/test_plotly.py::test_plotly_render_and_legend -v --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output "reliability-results/attempt-$attempt"; then
+            if ! python -m pytest tests/browser/test_plotly.py::test_plotly_render_and_legend tests/browser/test_plotly.py::test_legend_toggle_survives_late_mathjax -v -rxX --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output "reliability-results/attempt-$attempt"; then
               failures=$((failures+1))
             fi
           done
