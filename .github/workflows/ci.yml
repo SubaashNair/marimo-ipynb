@@ -26,6 +26,10 @@ jobs:
       - run: python -m pip install -e ".[test,qa]"
       - run: python -I -c "from marimo_ipynb import read_ipynb; print(read_ipynb)"
       - run: python -m compileall -q src tests examples scripts
+      - name: Validate workflow syntax (pinned actionlint)
+        if: matrix.python == '3.13'
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -color
       - run: python -m ruff check src tests examples scripts
       - run: python -m pytest -v --ignore=tests/browser --cov=marimo_ipynb --cov-report=term-missing --cov-report=xml
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

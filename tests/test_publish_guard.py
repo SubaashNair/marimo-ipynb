@@ -1,5 +1,12 @@
 """Offline regression checks for release authorization boundaries."""
+import base64
+import csv
+from datetime import datetime, timezone
+import hashlib
+import io
 from pathlib import Path
+import tarfile
+import zipfile
 import sys
 
 import pytest
@@ -7,7 +14,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 # The sdist intentionally lacks development scripts; run full tests from checkout.
 sys.path.insert(0, str(SCRIPTS))
-from publish_guard import validate_inputs, validate_run, validate_files, JOBS, REPO  # noqa: E402
+from publish_guard import validate_inputs, validate_run, validate_files, validate_artifact, JOBS, REPO  # noqa: E402
 sys.path.pop(0)
 
 SHA = "a" * 40
@@ -74,3 +81,69 @@ def test_wrong_hash(tmp_path):
         (tmp_path / ("marimo_ipynb-0.3.1" + suffix)).write_bytes(b"wrong")
     with pytest.raises(ValueError, match="SHA256"):
         validate_files(tmp_path, "0.3.1", DIGEST, DIGEST)
+
+
+def artifact():
+    return dict(id=456, name="candidate-distributions", expired=False,
+                expires_at="2099-01-01T00:00:00Z", digest="sha256:" + DIGEST,
+                workflow_run=dict(id=123, head_sha=SHA, head_branch="main",
+                                  repository_id=42, head_repository_id=42))
+
+
+def test_artifact_valid():
+    validate_artifact(artifact(), "123", SHA, "456", "sha256:" + DIGEST,
+                      datetime(2026, 1, 1, tzinfo=timezone.utc))
+
+
+@pytest.mark.parametrize("field,value", [
+    ("id", 789), ("name", "other"), ("expired", True),
+    ("expires_at", "2000-01-01T00:00:00Z"), ("digest", "sha256:" + "c"*64),
+    ("workflow_run", dict(id=124, head_sha=SHA, head_branch="main",
+                          repository_id=42, head_repository_id=42)),
+    ("workflow_run", dict(id=123, head_sha="c"*40, head_branch="main",
+                          repository_id=42, head_repository_id=42)),
+    ("workflow_run", dict(id=123, head_sha=SHA, head_branch="other",
+                          repository_id=42, head_repository_id=42)),
+    ("workflow_run", dict(id=123, head_sha=SHA, head_branch="main",
+                          repository_id=42, head_repository_id=43)),
+])
+def test_artifact_rejected(field, value):
+    data = artifact()
+    data[field] = value
+    with pytest.raises(ValueError):
+        validate_artifact(data, "123", SHA, "456", "sha256:" + DIGEST,
+                          datetime(2026, 1, 1, tzinfo=timezone.utc))
+
+
+def make_archives(directory, version="0.3.1"):
+    metadata = f"Name: marimo-ipynb\nVersion: {version}\nLicense-Expression: MIT\nRequires-Python: >=3.10\n\n".encode()
+    prefix = "marimo_ipynb-0.3.1.dist-info/"
+    members = {prefix + "METADATA": metadata, prefix + "licenses/LICENSE": b"MIT"}
+    record = io.StringIO()
+    writer = csv.writer(record, lineterminator="\n")
+    for name, data in members.items():
+        digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).decode().rstrip("=")
+        writer.writerow((name, "sha256=" + digest, len(data)))
+    writer.writerow((prefix + "RECORD", "", ""))
+    members[prefix + "RECORD"] = record.getvalue().encode()
+    wheel = directory / "marimo_ipynb-0.3.1-py3-none-any.whl"
+    with zipfile.ZipFile(wheel, "w") as archive:
+        for name, data in members.items():
+            archive.writestr(name, data)
+    sdist = directory / "marimo_ipynb-0.3.1.tar.gz"
+    with tarfile.open(sdist, "w:gz") as archive:
+        for name, data in {"PKG-INFO": metadata, "LICENSE": b"MIT",
+                           "README.md": b"demo", "pyproject.toml": b"demo"}.items():
+            member = tarfile.TarInfo("marimo_ipynb-0.3.1/" + name)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+    return tuple(hashlib.sha256(p.read_bytes()).hexdigest() for p in (wheel, sdist))
+
+
+def test_valid_archives(tmp_path):
+    validate_files(tmp_path, "0.3.1", *make_archives(tmp_path))
+
+
+def test_wrong_archive_metadata(tmp_path):
+    with pytest.raises(ValueError, match="metadata version"):
+        validate_files(tmp_path, "0.3.1", *make_archives(tmp_path, "0.3.2"))

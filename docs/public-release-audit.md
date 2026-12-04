@@ -144,3 +144,7 @@ Risk disposition: DEMO-01 technical evidence accepted, public embedding remains 
 ## PRE-6 Trusted Publishing preparation
 
 Owner screenshots confirm pending PyPI publisher and GitHub pypi ref rules; owner confirmed reviewer settings saved and administrator bypass disabled. Manual-only workflow and offline regression checks prepared; no dispatch, merge, tag, upload or visibility change. See publishing-runbook.md. New exact-head validation required; prior 277 cases and 90% coverage retained. OIDC and actual environment enforcement remain unverified.
+
+## PRE-6 publishing baseline and hardening
+
+Commit ea4da55f06d092a1849f22cf527f7b31a5d03fb9 workflow 47329921189 verified 13/13 jobs, 280 Python passes in eight jobs (96.71% Linux/macOS/pinned Marimo, 96.01% Windows), 17 browser passes and 1 strict xfail, ten reliability sessions each pass + xfail, 298 distinct cases, 2278 executions, 2267 passes, 11 expected failures. Both archives validated and no known Python dependency vulnerabilities. PR mergeable reported true at this head. PRE-6A implements PUB-R01–06: exact source artifact ID/digest and expiry, pre-download authorization, explicit privileged errors, pinned actionlint, positive archive tests, post-approval CI/artifact rechecks. 12 additional intended cases (310 total). No production renderer/dependency change; 13 jobs and 90% gate preserved. Exact-head CI and live dispatch/OIDC remain pending. No merge/tag/dispatch/upload/visibility change.
