@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [baseline, wait-mathjax, block-mathjax]
+        # baseline, wait-mathjax and block-mathjax: run 47233236614 (30/30 each)
+        mode: [hold-mathjax]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6

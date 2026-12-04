@@ -8,6 +8,8 @@ Modes:
   baseline       click as soon as the legend is visible (original test)
   wait-mathjax   wait until the MathJax CDN script has loaded, then click once
   block-mathjax  abort the MathJax CDN request, then click immediately
+  hold-mathjax   hold the MathJax request until 1 s after the click, then release it
+                 (controlled reproduction of a slow CDN)
 """
 import json
 import os
@@ -63,8 +65,11 @@ def visibility(page: Page) -> str:
 
 def test_legend_first_click(page: Page, plotly_viewer_url: str) -> None:
     page.add_init_script(PROBE)
+    held = []
     if MODE == "block-mathjax":
         page.route(MATHJAX, lambda route: route.abort())
+    elif MODE == "hold-mathjax":
+        page.route(MATHJAX, lambda route: held.append(route))
     page.goto(plotly_viewer_url)
     chart = page.locator(".js-plotly-plot").first
     expect(chart).to_be_visible(timeout=60000)
@@ -81,6 +86,11 @@ def test_legend_first_click(page: Page, plotly_viewer_url: str) -> None:
 
     t_click = page.evaluate("performance.now()")
     legend.click()
+    if MODE == "hold-mathjax":
+        page.wait_for_timeout(1000)  # toggle lands ~360 ms after the click
+        assert held, "MathJax request was not intercepted"
+        for route in held:
+            route.continue_()
     page.wait_for_timeout(OBSERVE_MS)
     final = visibility(page)
     probe = page.evaluate("window.__probe")
