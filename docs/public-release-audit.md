@@ -33,3 +33,7 @@ PRE-0: complete local audit per public-release-local-audit.md and owner settings
 
 ## Scope limits
 No raw Git clone or complete object/ref enumeration, no access to secret values/settings, no full history scanner run, no tag/release asset inventory or independent PyPI account verification. No certification of secret absence. Public launch remains blocked until these are resolved.
+
+## PRE-1 documentation follow-up
+
+Public-oriented README and guides prepared on the same draft branch. DOC-01 remediation is implemented for the primary onboarding/reference docs; review and exact-head CI pending. Historical engineering notes remain labelled as such. SEC-01/SEC-02 and all other open release gates remain outstanding; no security clearance inferred from documentation work.

@@ -1,4 +1,6 @@
-# Testing strategy
+# Testing strategy — historical baseline and current gates
+
+Current gates are documented in [development](development.md) and [compatibility](compatibility.md). The original baseline below describes early development and is retained as historical context, not the current coverage matrix.
 
 ## Local quality gates
 

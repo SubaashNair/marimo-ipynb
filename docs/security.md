@@ -1,4 +1,4 @@
-# Threat model — 0.3.0 release candidate
+# Threat model — v0.3 series
 
 The input is a potentially malformed local notebook, including saved MIME bundles, metadata, attachments and relative image references. The caller chooses the notebook and is responsible for the surrounding directory and process environment. The library does not execute notebook code, launch kernels, fetch remote images or intentionally embed notebook-provided JavaScript. It is not a sandbox.
 
@@ -24,6 +24,6 @@ Interactive Plotly charts are rendered with marimo's `mo.ui.plotly`. In marimo 0
 
 ## RC1 review
 
-Per-render raster caching retains at most 128 entries and an estimated 16 MiB of URI/key bytes. Decoded content plus MIME forms the key; no filename-based trust, no persistent cache. Cache hits still enforce remaining presentation capacity. Tests cover changed files, symlink replacement, stricter limits, MIME mismatch and context cleanup. No process-wide exact memory bound. Default static HTML charges content fragments but excludes outer wrapper/separators; presentation-enabled static HTML accounts wrappers too. Native accounting covers input fragments and typed payloads, not final browser DOM. Windows uses the path-based fallback; concurrent filesystem races remain outside the threat model. This is a source review and regression suite, not an independent penetration test. Legacy v1/v2 compatibility fixtures added for RC1, pending CI. Do not use for hostile multi-tenant preview.
+Per-render raster caching retains at most 128 entries and an estimated 16 MiB of URI/key bytes. Decoded content plus MIME forms the key; no filename-based trust, no persistent cache. Cache hits still enforce remaining presentation capacity. Tests cover changed files, symlink replacement, stricter limits, MIME mismatch and context cleanup. No process-wide exact memory bound. Default static HTML charges content fragments but excludes outer wrapper/separators; presentation-enabled static HTML accounts wrappers too. Native accounting covers input fragments and typed payloads, not final browser DOM. Windows uses the path-based fallback; concurrent filesystem races remain outside the threat model. This is a source review and regression suite, not an independent penetration test. Legacy v1/v2 compatibility fixtures were added for RC1 and subsequently passed the stable validation matrix. Do not use for hostile multi-tenant preview.
 
 Historical unversioned v1 JSON is recognized only by the original text/code cell shape; malformed unversioned modern structures are rejected. Conversion still undergoes post-conversion node limits and v4 validation.
