@@ -66,6 +66,11 @@ jobs:
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - run: python scripts/check_distribution.py
+      - run: python scripts/inspect_distributions.py --output release-evidence/archive-inventory.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: distribution-inventory
+          path: release-evidence/archive-inventory.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: candidate-distributions
@@ -97,9 +102,19 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: python -m venv audit-env
       - run: audit-env/bin/python -m pip install ".[plotly]"
+      - run: audit-env/bin/python scripts/dependency_licenses.py release-evidence/dependency-licenses.csv
       - run: audit-env/bin/python -m pip freeze --exclude marimo-ipynb > audit-requirements.txt
       - run: python -m pip install "pip-audit>=2.9,<3"
       - run: python -m pip_audit -r audit-requirements.txt --no-deps --disable-pip --format json --output audit.json
+      - run: python -m pip_audit -r audit-requirements.txt --no-deps --disable-pip --format cyclonedx-json --output release-evidence/dependency-sbom.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: dependency-supply-chain
+          path: |
+            release-evidence/dependency-licenses.csv
+            release-evidence/dependency-sbom.json
+            audit-requirements.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

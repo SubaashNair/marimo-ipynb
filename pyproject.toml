@@ -9,12 +9,16 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3.10", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13"]
+keywords = ["marimo", "jupyter", "ipynb", "notebook", "preview", "education", "data science"]
+classifiers = ["Development Status :: 4 - Beta", "Intended Audience :: Developers", "Intended Audience :: Education", "Topic :: Scientific/Engineering", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.10", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13"]
 
 dependencies = ["marimo", "nbformat>=5.7", "markdown-it-py>=3", "bleach[css]>=6", "Pillow>=10"]
 
 [project.urls]
 Repository = "https://github.com/SubaashNair/marimo-ipynb"
+Documentation = "https://github.com/SubaashNair/marimo-ipynb/blob/main/README.md"
+Issues = "https://github.com/SubaashNair/marimo-ipynb/issues"
+Changelog = "https://github.com/SubaashNair/marimo-ipynb/blob/main/CHANGELOG.md"
 [project.optional-dependencies]
 plotly = ["plotly>=6,<7"]
 test = ["pytest>=7,<10", "Pillow>=10", "pytest-cov>=5", "plotly>=6,<7", "numpy>=1.26", "pandas>=2.1"]

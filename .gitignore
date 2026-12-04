@@ -46,3 +46,9 @@ service-account.json
 gitleaks.json
 .gitleaks-report.json
 reliability-results/
+
+# Generated private packaging evidence
+release-evidence/
+audit-env/
+audit-requirements.txt
+audit.json
