@@ -1,0 +1,70 @@
+name: Legend investigation
+on:
+  push:
+    branches: ["investigate/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sessions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, wait-mathjax, block-mathjax]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[test,qa]" "marimo==0.26.0"
+      - run: python -m playwright install --with-deps chromium
+      - name: Thirty independent sessions (no interaction or pytest retries)
+        shell: bash
+        env:
+          LEGEND_MODE: ${{ matrix.mode }}
+        run: |
+          for attempt in $(seq -w 1 30); do
+            echo "::group::${LEGEND_MODE} session $attempt of 30"
+            LEGEND_RECORD="records/${LEGEND_MODE}/session-$attempt.json" \
+              python -m pytest tests/browser/test_legend_investigation.py -q --browser chromium \
+              -p no:cacheprovider --tracing retain-on-failure --output "traces/${LEGEND_MODE}/session-$attempt" || true
+            echo "::endgroup::"
+          done
+      - name: Summarise
+        shell: bash
+        env:
+          LEGEND_MODE: ${{ matrix.mode }}
+        run: |
+          python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          mode = os.environ["LEGEND_MODE"]
+          recs = [json.loads(p.read_text()) for p in sorted(pathlib.Path("records", mode).glob("*.json"))]
+          n = len(recs)
+          count = lambda f: sum(1 for r in recs if f(r))
+          print(f"### {mode}: {n} sessions recorded of 30")
+          print(f"- first-click success: {count(lambda r: r['first_click_ok'])}/{n}")
+          print(f"- reverted after toggling: {count(lambda r: r['outcome'] == 'reverted')}")
+          print(f"- no toggle observed: {count(lambda r: r['outcome'] == 'no_toggle')}")
+          print(f"- recovered by a second click (diagnostic, not a pass): {count(lambda r: r['recovered_by_second_click'])}")
+          print(f"- MathJax ready after click: {count(lambda r: r['mathjax_after_click'] is True)}, "
+                f"before: {count(lambda r: r['mathjax_after_click'] is False)}, never: {count(lambda r: r['t_mathjax_ready_ms'] is None)}")
+          print(f"- chart node replaced (nodes seen > 1): {count(lambda r: r['chart_nodes_seen'] > 1)}")
+          print()
+          print("| session | outcome | click ms | MathJax ready ms | visibility changes |")
+          print("|---|---|---|---|---|")
+          for i, r in enumerate(recs, 1):
+              ch = " ".join(f"{t}:{s}" for t, s in r["visibility_changes"])
+              print(f"| {i} | {r['outcome']} | {r['t_click_ms']} | {r['t_mathjax_ready_ms']} | {ch} |")
+          EOF
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: legend-investigation-${{ matrix.mode }}
+          path: |
+            records/
+            traces/
+          if-no-files-found: ignore
