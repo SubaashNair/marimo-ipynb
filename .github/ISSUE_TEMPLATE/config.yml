@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security policy and private vulnerability reporting
+    url: https://github.com/SubaashNair/marimo-ipynb/blob/main/SECURITY.md
+    about: Read the private reporting procedure; do not disclose vulnerabilities in public issues.
+  - name: Support and troubleshooting
+    url: https://github.com/SubaashNair/marimo-ipynb/blob/main/SUPPORT.md
+    about: Check documentation and the supported environment matrix.

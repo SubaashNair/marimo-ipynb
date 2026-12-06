@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a feature or usability improvement
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Check existing requests. Keep proposals within the read-only notebook preview scope. Do not include private notebook content."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the user experience and expected benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Compatibility, security or performance considerations
+      description: Include any known implications for the read-only contract.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked existing issues and the documented project scope.
+          required: true

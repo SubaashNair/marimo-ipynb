@@ -1,5 +1,7 @@
 # Compatibility benchmark
 
+Historical dev2 manual matrix below is not a current acceptance record. See [owner UAT](owner-uat.md) and [compatibility](compatibility.md) for current evidence.
+
 ## Run
 
 Install the test extra, generate fixtures, run pytest and launch the benchmark viewer:
@@ -32,7 +34,7 @@ Generated notebooks/assets are ignored by Git; the generator is the source of tr
 | Light/dark, narrow viewport | Readable, no unexpected clipping | Pending |
 | Large fixture | Record render latency and memory; no threshold yet | Exploratory |
 
-For each theme, capture screenshots and record Python/marimo versions, viewport, pass/fail and actual behavior. Compare with the Newegg notebook. Automated tests do not replace browser checks. Never execute the benchmark notebook to generate its outputs; the generator supplies synthetic saved outputs.
+For each theme, capture screenshots and record Python/marimo versions, viewport, pass/fail and actual behavior. Compare with a trusted synthetic or local notebook. Automated tests do not replace browser checks. Never execute the benchmark notebook to generate its outputs; the generator supplies synthetic saved outputs.
 
 ## dev2 targeted fixes
 
