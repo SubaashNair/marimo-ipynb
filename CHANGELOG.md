@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.3.1 (unreleased public-release candidate)
+## 0.3.2 (unreleased PyPI candidate)
+
+- Prepare a new release version while retaining the existing v0.3.1 GitHub tag and release unchanged.
+- Include the SHA-pinned PyPA publishing action v1.14.3 fix for GHSA-5xjx-3w67-w9x9, merged in PR #5.
+- Synchronize package metadata and the distribution installation smoke check at 0.3.2.
+- Retain renderer behavior, runtime dependencies and explicit merge, tag/release, validation dispatch and publication gates. No PyPI upload authorized.
+
+## 0.3.1 (2026-12-06, GitHub release only; not published to PyPI)
+
+- Preserve the existing GitHub release for history. Its publishing workflow uses the affected PyPA action v1.14.0 and must not be used for upload. Superseded for planned PyPI publication by the 0.3.2 candidate.
 
 - Prepare public onboarding, contribution and security policies, compatibility guidance and five synthetic notebook demonstrations.
 - Add package discovery metadata, archive member and wheel RECORD validation, licence inventory and CycloneDX dependency SBOM generation.
