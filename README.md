@@ -4,7 +4,7 @@ Preview existing Jupyter notebooks inside marimo — without executing their cel
 
 Designed for educators sharing saved lesson materials, data scientists reviewing analyses, and teams migrating gradually from Jupyter to marimo.
 
-**Availability:** private v0.3.0 release recorded in the changelog; v0.3.1 is the proposed first public release, not yet released. Not published to PyPI. Independent project, not an official marimo API.
+**Availability:** v0.3.2 is the proposed first PyPI release and is not yet published. The existing v0.3.1 GitHub tag and release are retained for history; their publishing workflow is affected by an upstream advisory and must not be used for upload. See [publishing runbook](docs/publishing-runbook.md). Independent project, not an official marimo API.
 
 ## What can I do?
 

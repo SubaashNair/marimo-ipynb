@@ -13,7 +13,7 @@ import nbformat
 from marimo_ipynb import read_ipynb, read_ipynb_with_diagnostics, render_html_with_diagnostics, RenderOptions, PresentationOptions, ResourceLimits
 from marimo_ipynb.reader import render_html
 
-assert version("marimo-ipynb") == "0.3.1"
+assert version("marimo-ipynb") == "0.3.2"
 path = Path("sample.ipynb")
 marker = Path("executed.txt")
 nbformat.write(nbformat.v4.new_notebook(cells=[
